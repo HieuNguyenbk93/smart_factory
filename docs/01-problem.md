@@ -17,16 +17,21 @@ Nhà máy hiện sản xuất bóng đèn LED và thiết bị điện tử đan
 ## 4. Đối tượng
 - Nhà máy(Site): là 1 cơ sở sản xuất được đặt ở 1 vị trí địa lý cụ thể bao gồm kho vật tư, kho thành phẩm, các xưởng sản xuất. Ví dụ Site01 nhà máy hà nội, Site02 nhà máy bắc ninh
 - Xưởng (Area): phân khu chức năng sản xuất trong nhà máy (Ví dụ nhà máy rạng động có xưởng LED mã AREA01, xưởng thiết bị smart AREA02, xưởng phích nước AREA03 ...)
-- Dây chuyền (Line): tạo ra sản phẩm hoặc bán thành phẩm khi sản xuất, 1 xưởng có nhiều dây chuyền, 1 dây chuyền được tạo ra từ nhiều trạm sản xuất. Ví dụ trong xưởng LED sẽ có
+- Dây chuyền (Line): biến vật phẩm đầu vào thành vật phẩm đầu ra (bán thành phẩm hoặc thành phẩm), 1 xưởng có nhiều dây chuyền, 1 dây chuyền được tạo ra từ nhiều trạm sản xuất. Ví dụ trong xưởng LED sẽ có
   - LINE01: hàn linh kiện
   - LINE02: lắp ráp mạch led và vỏ test sáng
-  - LINE03: luyện đèn
-- Trạm sản xuất (Workstation): điểm làm 1 công việc nhỏ nhất trên dây chuyền. Ví dụ dây chuyền làm mạch có các trạm: bôi kem thiếc CELL01, gắn linh kiện dán CELL02, hàn lò đối lưu CELL03, kiểm tra quang học CELL04, cắm linh kiện CELL05, hàn sóng CELL06. 
-- Sản phẩm: gồm nguyên vật liệu là các vật tư chuẩn bị cho sản xuất (ví dụ linh kiện điện tử như chip led, tụ điện, điện trở ...); bán thành phẩm để lắp ráp thành sản phẩm như vỏ đèn, mạch driver, mạch led; thành phẩm như đèn bulb, đèn tube led, đèn đường công suất cao
+  - LINE03: luyện đèn. Luyện đèn là một **dây chuyền**, không phải trạm, vì tùy loại đèn có thể có 1 hoặc 2 công đoạn luyện; mỗi công đoạn là một trạm của LINE03.
+- Trạm sản xuất (Workstation): điểm làm 1 công việc nhỏ nhất trên dây chuyền. Ví dụ dây chuyền làm mạch có các trạm: bôi kem thiếc CELL01, gắn linh kiện dán CELL02, hàn lò đối lưu CELL03, kiểm tra quang học CELL04, cắm linh kiện CELL05, hàn sóng CELL06.
+  - Mã trạm là **duy nhất trong một xưởng**: trong AREA01 chỉ có một CELL01, dù xưởng có nhiều dây chuyền. Xưởng khác (AREA02) được phép có CELL01 riêng. Muốn xác định một trạm trong cả nhà máy thì cần cặp (mã xưởng, mã trạm).
+- Vật phẩm (Item): mọi thứ có mã, được nhập, sản xuất, lưu kho hoặc xuất ra trong nhà máy. Mỗi vật phẩm thuộc đúng **một loại**:
+  - Vật tư (Material): mua từ bên ngoài, không do nhà máy sản xuất. Ví dụ chip LED, tụ điện, điện trở, PCB trắng.
+  - Bán thành phẩm (Semi-finished): do một dây chuyền làm ra, rồi làm đầu vào cho dây chuyền khác, không bán trực tiếp. Ví dụ mạch LED, mạch driver, vỏ đèn đã lắp.
+  - Thành phẩm (Finished good): sản phẩm cuối cùng nhập kho thành phẩm và bán cho khách. Ví dụ đèn bulb, đèn tube LED, đèn đường công suất cao.
+  - Từ "sản phẩm" trong tài liệu này chỉ dùng cho **thành phẩm**. Khi nói chung cả ba loại thì dùng "vật phẩm".
 - Nhân viên vận hành: người làm việc trong các trạm sản xuất, 1 người chỉ thuộc 1 xưởng và có thể được phân công làm ở nhiều line khác nhau. Mã HRM11 đứng ở CELL01 và CELL02 để chuẩn bị mạch pcb, linh kiện đưa vào để máy hàn, HRM12 ở CELL03 để xếp mạch vào khay chuyển sang bước tiếp theo.
 
 ## 5. Phạm vi tháng 1
-- Cần làm rõ các khái niệm dữ liệu gốc của 1 nhà máy: đó là xưởng, dây chuyền, trạm, sản phẩm, nhân viên. Có danh sách xưởng, dây chuyền, sản phẩm, nhân viên
+- Cần làm rõ các khái niệm dữ liệu gốc của 1 nhà máy: đó là xưởng, dây chuyền, trạm, vật phẩm, nhân viên. Có danh sách xưởng, dây chuyền, trạm, vật phẩm, nhân viên
 - Việc chưa làm: 
   - chi tiết nghiệp vụ của từng trạm, điều kiện đạt lỗi của trạm cũng như sản phẩm của xưởng và nhà máy
   - nghiệp vụ kho vật tư tồn, bán thành phẩm và thành phẩm nhập kho
