@@ -22,7 +22,7 @@ Nhà máy hiện sản xuất bóng đèn LED và thiết bị điện tử đan
   - LINE02: lắp ráp mạch led và vỏ test sáng
   - LINE03: luyện đèn. Luyện đèn là một **dây chuyền**, không phải trạm, vì tùy loại đèn có thể có 1 hoặc 2 công đoạn luyện; mỗi công đoạn là một trạm của LINE03.
 - Trạm sản xuất (Workstation): điểm làm 1 công việc nhỏ nhất trên dây chuyền. Ví dụ dây chuyền làm mạch có các trạm: bôi kem thiếc CELL01, gắn linh kiện dán CELL02, hàn lò đối lưu CELL03, kiểm tra quang học CELL04, cắm linh kiện CELL05, hàn sóng CELL06.
-  - Mã trạm là **duy nhất trong một xưởng**: trong AREA01 chỉ có một CELL01, dù xưởng có nhiều dây chuyền. Xưởng khác (AREA02) được phép có CELL01 riêng. Muốn xác định một trạm trong cả nhà máy thì cần cặp (mã xưởng, mã trạm).
+  - Mã trạm là **duy nhất**: trong AREA01 chỉ có một CELL01, dù xưởng có nhiều dây chuyền. Xưởng khác (AREA02) không được phép có CELL01 riêng
 - Vật phẩm (Item): mọi thứ có mã, được nhập, sản xuất, lưu kho hoặc xuất ra trong nhà máy. Mỗi vật phẩm thuộc đúng **một loại**:
   - Vật tư (Material): mua từ bên ngoài, không do nhà máy sản xuất. Ví dụ chip LED, tụ điện, điện trở, PCB trắng.
   - Bán thành phẩm (Semi-finished): do một dây chuyền làm ra, rồi làm đầu vào cho dây chuyền khác, không bán trực tiếp. Ví dụ mạch LED, mạch driver, vỏ đèn đã lắp.
