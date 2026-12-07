@@ -4,8 +4,8 @@
 1. Admin: quản trị hệ thống
 2. Quản lý nhà máy: Xem trạng thái sản xuất, năng suất, các xưởng và từng dây truyền, từng trạm. Xem điểm danh, công của công nhân vận hành
 3. Quản lý xưởng: xem trạng thái sản xuất, năng xuất, vật phẩm của từng dây truyền, từng trạm. Xem điểm danh của công nhân vận hành. Tạo lệnh sản xuất
-4. Quản lý dây chuyền: tiếp nhận lệnh sản xuất. Xem trạng thái và năng suất của dây truyền mình, các trạm trong dây chuyền. Thiếp lập dây chuyền sản xuất mới như thêm trạm, thay đổi thứ tự trạm. Chấm công cho công nhân
-5. Nhân viên vận hành: Xem trạng thái điểm danh, chấm công của mình. Tạo điểm danh, chấm công để quản lý duyệt. Xem sản lượng của mình đã làm.
+4. Quản lý dây chuyền: Xem trạng thái và năng suất của dây truyền mình, các trạm trong dây chuyền. Thiếp lập dây chuyền sản xuất mới như thêm trạm, thay đổi thứ tự trạm. Các trạng thái của dây chuyền: Khởi tạo, Sử dụng, Bảo Trì, Khóa.
+5. Nhân viên vận hành: Xem sản lượng của mình đã làm.
 
 ## Yêu cầu chức năng
 - **FR1**: Admin thêm, sửa, xóa được nhà máy
@@ -33,21 +33,21 @@
 - **BR6**: Không được sửa xưởng từ nhà máy này sang nhà máy khác, kiểm tra ở code
 - **BR7**: Không sửa dây chuyền từ xưởng này sang xưởng khác, kiểm tra ở code
 - **BR8**: Không sửa trạm từ line này sang line khác, kiểm tra ở code
-- **BR9**: Không được xóa cha khi có con đang hoạt động. Mọi hành động xóa là xóa mềm để vẫn xem lại được lịch sử
-- **BR10**: Nhân viên chỉ được giao làm việc ở xưởng mình
-- **BR11**: Dây chuyền tạm dừng bảo trì, nhân viên có thể phân làm việc khác trong xưởng
+- **BR9**: Không được xóa cha khi có con đang hoạt động. Mọi hành động xóa là xóa mềm để vẫn xem lại được lịch sử. Kiểm tra ở code và rằng buộc ở database
+- **BR10**: Nhân viên chỉ được giao làm việc ở xưởng mình. Kiểm tra ở code
+- **BR11**: Dây chuyền tạm dừng bảo trì, nhân viên có thể phân làm việc khác trong xưởng. Kiểm tra ở code
 
 ## Ngoài phạm vi tháng 1
 
 ### Yêu cầu chức năng
-- **FR10**: Admin, Quản lý nhà máy thêm, sửa, xóa được các mã lỗi theo bán thành phẩm và thành phẩm
-- **FR11**: Hệ thống cần cho phép nhập và lưu lại nhật ký từng trạm. Nhân viên phụ trách, thời gian làm việc, sản lượng, vật phẩm đi qua, mã lỗi nếu có
-- **FR12**: Hệ thống cần tự tổng hợp được sản lượng, năng suất, nhật ký của dây chuyền theo nhật ký từng trạm
-- **FR13**: Hệ thống cần tự tổng hợp được sản lượng, năng suất, nhật ký của xưởng theo các dây chuyền
-- **FR14**: Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền thiết lập được thứ tự của các trạm thuộc dây chuyền gọi là 1 quy trình
+- **FR11**: Admin, Quản lý nhà máy thêm, sửa, xóa được các mã lỗi theo bán thành phẩm và thành phẩm
+- **FR12**: Hệ thống cần cho phép nhập và lưu lại nhật ký từng trạm. Nhân viên phụ trách, thời gian làm việc, sản lượng, vật phẩm đi qua, mã lỗi nếu có
+- **FR13**: Hệ thống cần tự tổng hợp được sản lượng, năng suất, nhật ký của dây chuyền theo nhật ký từng trạm
+- **FR14**: Hệ thống cần tự tổng hợp được sản lượng, năng suất, nhật ký của xưởng theo các dây chuyền
+- **FR15**: Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền thiết lập được thứ tự của các trạm thuộc dây chuyền gọi là 1 quy trình
 
 ### Quy tắc nghiệp vụ
-- **BR10**: Mã lỗi là duy nhất trong hệ thống, kiểm tra ở code và rằng buộc cả ở database
+- **BR12**: Mã lỗi là duy nhất trong hệ thống, kiểm tra ở code và rằng buộc cả ở database
 - **BR13**: Không được xóa vật phẩm khi còn số lượng
 - **BR14**: Khi cần sửa quy trình từ quy trình cũ thì tạo mới không được sửa quy trình cũ đã có nhật ký, kiểm tra ở code
 - **BR15**: số lượng tổng hợp của dây chuyền từ trạm và lỗi phải đồng nhất, tự tổng hợp không được sửa thông tin này
