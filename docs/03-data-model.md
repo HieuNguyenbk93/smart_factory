@@ -75,6 +75,11 @@
 - Description: nvarchar(500), NULL
 - InputItemId: int, NULL
 - OutputItemId: int, NULL
+- IsActive: bit, NOT NULL
+- CreatedBy: int, NULL
+- CreatedAt: datetime, NULL
+- UpdatedBy: int, NULL
+- UpdatedAt: datetime, NULL 
 
 ## Quan hệ
 - 1 nhà máy có nhiều xưởng (1-n), 1 xưởng chỉ thuộc 1 nhà máy
