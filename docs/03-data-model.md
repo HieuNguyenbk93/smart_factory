@@ -68,7 +68,8 @@
 - UpdatedAt: datetime, NULL 
 
 ## Quan hệ
-- 1 nhà máy có nhiều xưởng (1-n), 1 xưởng chỉ thuộc 1 nhà máy
-- 1 xưởng có nhiều dây chuyền (1-n), 1 dây chuyền chỉ thuộc 1 xưởng
-- 1 dây chuyền có nhiều trạm (1-n), 1 trạm chỉ thuộc 1 dây chuyền
-- 1 xưởng có nhiều nhân viên (1-n), 1 nhân viên chỉ thuộc 1 xưởng
+- 1 nhà máy có nhiều xưởng (1-n), 1 xưởng chỉ thuộc 1 nhà máy. Việc này đã được quy ước ở quy tắc nghiệp vụ. Trong thực tế cũng không có 1 xưởng thuộc nhiều nhà máy, trong 1 nhà máy có thể có nhiều xưởng
+- 1 xưởng có nhiều dây chuyền (1-n), 1 dây chuyền chỉ thuộc 1 xưởng. Việc này đã được quy ước ở quy tắc nghiệp vụ. Trong thực tế 1 dây chuyền luôn được đặt cố định ở 1 xưởng.
+- 1 dây chuyền có nhiều trạm (1-n), 1 trạm chỉ thuộc 1 dây chuyền. Việc này đã được quy ước ở quy tắc nghiệp vụ. Trong thực tế 1 dây chuyền sẽ có nhiều trạm để thực hiện các công việc trên dây chuyền
+- 1 xưởng có nhiều nhân viên (1-n), 1 nhân viên chỉ thuộc 1 xưởng. Việc này đã được quy ước ở quy tắc nghiệp vụ.
+Trong thực tế 1 nhân viên chỉ làm việc ở 1 xưởng.
