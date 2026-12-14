@@ -60,7 +60,8 @@
 - Id: int, NOT NULL, PRIMARY KEY
 - Code: varchar(50), unique, NOT NULL
 - Name: nvarchar(100), NOT NULL
-- AreaId: int, Foreign key (Areas-Id), NOT NULL
+- SiteId: int, Foreign key (Areas-Id), NOT NULL
+- AreaId: int, Foreign key (Areas-Id), NULL
 - IsDelete: bit, NOT NULL
 - CreatedBy: int, NOT NULL
 - CreatedAt: datetime2, NOT NULL
@@ -71,7 +72,7 @@
 - Id: int, NOT NULL, PRIMARY KEY
 - Code: varchar(50), unique, NOT NULL
 - Name: nvarchar(100), NOT NULL
-- Type: tinyint, NOT NULL (0,1,2: Soạn thảo, Sử dụng, Khóa)
+- Status: tinyint, NOT NULL (0,1,2: Soạn thảo, Sử dụng, Khóa)
 - LineId: int, Foreign key (Lines-Id), NOT NULL
 - IsDelete: bit, NOT NULL
 - CreatedBy: int, NOT NULL
@@ -85,8 +86,6 @@
 - WorkflowId: int, Foreign key (Workflows-Id), NOT NULL
 - WorkstationId: int, Foreign key (Workstations-Id), NOT NULL
 - OrderInLine: tinyint, NOT NULL
-- ItemIdInput: bigint, Foreign key (Items-Id), NULL
-- ItemIdOutput: bigint, Foreign key (Items-Id), NULL
 - CreatedBy: int, NOT NULL
 - CreatedAt: datetime2, NOT NULL
 
@@ -97,10 +96,10 @@
 - 1 xưởng có nhiều nhân viên (1-n), 1 nhân viên chỉ thuộc 1 xưởng. Việc này đã được quy ước ở quy tắc nghiệp vụ.
 Trong thực tế 1 nhân viên chỉ làm việc ở 1 xưởng.
 - 1 dây chuyền chỉ có 1 quy trình đang sử dụng. Việc thiết kế xóa mềm đã bỏ đi quan hệ 1-1 giữa 2 bảng Lines và Workflows Trong thực tế 1 dây chuyền chỉ làm theo 1 quy trình tại 1 thời điểm
-- 1 quy trình gồm 1 hoặc nhiều chi tiết quy trình được đặt theo thứ tự sản xuất trên dây chuyền (1-n). Chi tiết quy trình chính là 1 trạm. Đầu vào đầu ra của 1 chi tiết quy trình có thể là 1 vật phẩm được đánh mã, hoặc không thành vật phẩm khác nên trường ItemIdInput và ItemIdOutput có thể null
+- 1 quy trình gồm 1 hoặc nhiều chi tiết quy trình được đặt theo thứ tự sản xuất trên dây chuyền (1-n). Chi tiết quy trình chính là 1 trạm.
 
 ## ERD
-
+```mermaid
 erDiagram
   SITES ||..o{ AREAS : has
   SITES {
@@ -113,7 +112,7 @@ erDiagram
     int? UpdatedBy
     datetime2? UpdatedAt
   }
-  AREAS ||..o{ LINES: has
+  AREAS ||..o{ LINES : has
   AREAS {
     int Id PK
     varchar(50) Code UK
@@ -125,9 +124,9 @@ erDiagram
     int? UpdatedBy
     datetime2? UpdatedAt
   }
-  LINES ||..o{ WORKSTATIONS: has
+  LINES ||..o{ WORKSTATIONS : has
   LINES {
-    int Id: int PK
+    int Id PK
     varchar(50) Code UK
     nvarchar(100) Name
     int AreaId FK
@@ -139,7 +138,7 @@ erDiagram
     datetime2? UpdatedAt
   }
   WORKSTATIONS {
-    int Id: int PK
+    int Id PK
     varchar(50) Code UK
     nvarchar(100) Name
     int LineId FK
@@ -147,9 +146,10 @@ erDiagram
     int CreatedBy
     datetime2 CreatedAt
     int? UpdatedBy
-    datetime2 UpdatedAt
+    datetime2? UpdatedAt
   }
-  WORKFLOWS ||..o{ WORKFLOWDETAILS: has
+  WORKFLOWS ||..o{ WORKFLOWDETAILS : has
+  LINES }o..|| WORKFLOWS : used
   WORKFLOWS {
     int Id PK
     varchar(50) Code UK
@@ -162,19 +162,16 @@ erDiagram
     int? UpdatedBy
     datetime2? UpdatedAt
   }
-  WORKFLOWDETAILS o}..{o WORKSTATIONS
+  WORKSTATIONS ||..o{ WORKFLOWDETAILS : do
   WORKFLOWDETAILS {
     bigint Id PK
     nvarchar(500) Description
     int WorkflowId FK
     int WorkstationId FK
     tinyint OrderInLine
-    bigint? ItemIdInput FK
-    bigint? ItemIdOutput FK
     int CreatedBy
     datetime2 CreatedAt
   }
-  WORKFLOWDETAILS o}..{o ITEMS
   ITEMS {
     bigint Id PK
     varchar(50) Code UK
@@ -186,15 +183,18 @@ erDiagram
     int UpdatedBy
     datetime2 UpdatedAt
   }
-  USERS o}..|| AREAS
+  USERS }o..|| SITES : in
+  USERS }o..|| AREAS : in
   USERS {
     int Id PK
     varchar(50) Code UK
     nvarchar(100) Name
-    int AreaId FK
+    int SiteId FK
+    int? AreaId FK
     bit IsDelete
     int CreatedBy
     datetime2 CreatedAt
     int UpdatedBy
     datetime2 UpdatedAt
   }
+```

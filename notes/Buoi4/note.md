@@ -6,3 +6,10 @@ Phần này đã quyết định là làm sang phần sau. Tuy nhiên tôi đã 
 
 # Kiểm tra "còn con hoạt động" ở code, rồi mới xóa cha. Giữa hai bước đó, một request khác thêm con mới vào. Chuyện gì xảy ra
 Nếu đã xóa hết các con hoạt động, mà ở giữa bước xóa và bước kiểm tra thì sẽ xảy ra tình trạng cha đã xóa nhưng con vẫn hoạt động
+
+# Câu hỏi cho thiết kế quy trình
+## WorkflowDetails.WorkstationId có thể trỏ tới trạm của dây chuyền khác với Workflows.LineId không? Ai chặn chuyện đó?
+WorkflowDetails.WorkstationId không thể trỏ tới trạm của dây chuyền khác với Workflows.LineId. Code cần chặn logic này
+
+## Hai dòng chi tiết có trùng OrderInLine trong cùng một quy trình được không?
+2 dòng chi tiết không được trùng OrderInLine trong cùng 1 quy trình
