@@ -1,0 +1,8 @@
+# Xóa mềm một nhà máy đang còn dây chuyền hoạt động thì chuyện gì xảy ra? Code kiểm tra ở bước nào, trả gì về cho người dùng?
+Không được phép xóa mềm nhà máy khi còn dây chuyền hoạt động, phải đảm bảo con bị xóa trước khi xóa tra. Code kiểm tra trước khi xóa, trả về thông báo còn con đang hoạt động trong cha
+
+# Một nhân viên chuyển từ xưởng A sang xưởng B. Lịch sử phân công cũ của nhân viên đó còn đúng không? Nếu sai thì ERD phải sửa thế nào?
+Phần này đã quyết định là làm sang phần sau. Tuy nhiên tôi đã dự tính có 1 bảng phân công làm việc có Id nhân viên và Id của trạm, lưu thêm trường Xưởng Id vào bảng đó thì lịch sử phân công cũ sẽ vẫn đúng
+
+# Kiểm tra "còn con hoạt động" ở code, rồi mới xóa cha. Giữa hai bước đó, một request khác thêm con mới vào. Chuyện gì xảy ra
+Nếu đã xóa hết các con hoạt động, mà ở giữa bước xóa và bước kiểm tra thì sẽ xảy ra tình trạng cha đã xóa nhưng con vẫn hoạt động
