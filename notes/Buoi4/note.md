@@ -13,10 +13,3 @@ WorkflowDetails.WorkstationId không thể trỏ tới trạm của dây chuyề
 
 ## Hai dòng chi tiết có trùng OrderInLine trong cùng một quy trình được không?
 2 dòng chi tiết không được trùng OrderInLine trong cùng 1 quy trình
-
-# Các vấn đề phát sinh trong thiết kế
-## Users có cả SiteId lẫn AreaId
-Code cần chặn việc AreaId không nằm trong SiteId. Không có admin quản lý nhiều nhà máy, đó là Admin hệ thống.
-
-## OrderInLine
-Chặn không được trùng bằng cách dùng unique index của WorkflowId và OrderInLine ở db. BE cũng cần bắt được lỗi này để không báo lỗi chung chung giống với lỗi trùng mã khi có race condition

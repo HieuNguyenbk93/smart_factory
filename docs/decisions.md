@@ -10,7 +10,7 @@
 - Bối cảnh: Xóa mềm hay xóa cứng
 - Lựa chọn: xóa mềm
 - Phương án bị loại: xóa cứng
-- Lý do: có thể tra cứu lại được sản phẩm lỗi đã tạo theo quy trình nào, trạm nào dù đã xóa quy trình, trạm đi. Với mã trùng nhưng bản ghi đã xóa, cũng không cho tạo bản ghi trùng mã nên chỉ cần dùng unique index là đủ
+- Lý do: có thể tra cứu lại được sản phẩm lỗi đã tạo theo quy trình nào, trạm nào dù đã xóa quy trình, trạm đi. Với mã trùng nhưng bản ghi đã xóa, cũng không cho tạo bản ghi trùng mã nên chỉ cần dùng unique index là đủ. Dùng filter index với yêu cầu 1 Line chỉ có 1 Workflows đang sử dụng, tạo filter index trên LineId trong bảng Workflows, với IsDelete = 0 và Status = 1
 
 ## Quyết định 3
 - Bối cảnh: Chuyển dây chuyền/trạm sang cha khác thì tạo mới thay vì sửa.
@@ -28,7 +28,7 @@
 - Bối cảnh: bắt lỗi khi trùng tên
 - Lựa chọn: BE cần bắt được lỗi trùng tên trả về từ Db
 - Phướng án bị loại: cho vào thrown lỗi chung chung
-- Lý do gây khó hiểu cho người dùng, không tạo mới được nhưng không biết tại sao lý do đơn giản là trùng mã đã có. Không trả lỗi http status 400, trả lỗi 409
+- Lý do gây khó hiểu cho người dùng, không tạo mới được nhưng không biết tại sao lý do đơn giản là trùng mã đã có. Lỗi sql server là 2601. Không trả lỗi http status 400, trả lỗi 409
 
 ## Quyết định 6
 - Bối cảnh: đầu vào đầu ra trạm có quy định bắt buộc là vật phẩm không
@@ -41,3 +41,15 @@
 - Lựa chọn: đưa luôn
 - Phương án bị loại: không đưa
 - Lý do: Quy trình cần đi cùng với dây chuyền thì mới rõ ý nghĩa của các trạm. Chưa đi vào sâu thiết lập đầu vào đầu ra của từng chi tiết quy trình vì nó ở bước sau
+
+## Quyết định 8
+- Bối cảnh: bảng User ban đầu thiết kế chỉ có trường AreaId
+- Lựa chọn: thêm SiteId
+- Phương án bị loại: giữ nguyên thiết kế chỉ có trường AreaId
+- Lý do: user có cả quản lý nhà máy, đưa thêm SiteId vào để đảm bảo quản lý nhà máy có thông tin để lưu. Code cần chặn việc AreaId không nằm trong SiteId. Không có admin quản lý nhiều nhà máy, đó là Admin hệ thống.
+
+## Quyết định 9
+- Bối cảnh: Thứ tự của chi tiết trong quy trình có trùng nhau được không
+- Lựa chọn: không có chi tiết quy trình trùng thứ tự
+- Phương án bị loại: cho phép quy trình chi tiết cùng thứ tự trong 1 quy trình
+- Lý do: trên dây chuyền mọi trạm đều phải đặt theo thứ tự. Việc cùng thứ tự sẽ không phân biệt được công việc làm trước làm sau. Chặn không được trùng bằng cách dùng unique index của WorkflowId và OrderInLine ở db. BE cũng cần bắt được lỗi này để không báo lỗi chung chung giống với lỗi trùng mã khi có race condition
