@@ -10,7 +10,7 @@
 - Bối cảnh: Xóa mềm hay xóa cứng
 - Lựa chọn: xóa mềm
 - Phương án bị loại: xóa cứng
-- Lý do: có thể tra cứu lại được sản phẩm lỗi đã tạo theo quy trình nào, trạm nào dù đã xóa quy trình, trạm đi. Với mã trùng nhưng bản ghi đã xóa, cũng không cho tạo bản ghi trùng mã. Với nghiệp vụ 1 dây chuyền chỉ có 1 quy trình đang sử dụng cần sử dụng filtered index để rằng buộc
+- Lý do: có thể tra cứu lại được sản phẩm lỗi đã tạo theo quy trình nào, trạm nào dù đã xóa quy trình, trạm đi. Với mã trùng nhưng bản ghi đã xóa, cũng không cho tạo bản ghi trùng mã nên chỉ cần dùng unique index là đủ
 
 ## Quyết định 3
 - Bối cảnh: Chuyển dây chuyền/trạm sang cha khác thì tạo mới thay vì sửa.
@@ -35,3 +35,9 @@
 - Lựa chọn: không bắt buộc
 - Phương án bị loại: bắt buộc
 - Lý do trên dây chuyền có thể phải sau nhiều trạm mới ra 1 vật phẩm cần quản lý, sau 1 trạm cũng có thể cho ra nhiều item, nên không quản lý Item in, item out ở trong bảng WorkflowDetails. Đây thuộc phạm vi ở phần lệnh sản xuất chưa làm ở hiện tại
+
+## Quyết định 7
+- Bối cảnh: đưa quy trình vào luôn trong tháng này
+- Lựa chọn: đưa luôn
+- Phương án bị loại: không đưa
+- Lý do: Quy trình cần đi cùng với dây chuyền thì mới rõ ý nghĩa của các trạm. Chưa đi vào sâu thiết lập đầu vào đầu ra của từng chi tiết quy trình vì nó ở bước sau

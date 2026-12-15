@@ -60,7 +60,7 @@
 - Id: int, NOT NULL, PRIMARY KEY
 - Code: varchar(50), unique, NOT NULL
 - Name: nvarchar(100), NOT NULL
-- SiteId: int, Foreign key (Areas-Id), NOT NULL
+- SiteId: int, Foreign key (Sites-Id), NULL
 - AreaId: int, Foreign key (Areas-Id), NULL
 - IsDelete: bit, NOT NULL
 - CreatedBy: int, NOT NULL
@@ -149,12 +149,12 @@ erDiagram
     datetime2? UpdatedAt
   }
   WORKFLOWS ||..o{ WORKFLOWDETAILS : has
-  LINES }o..|| WORKFLOWS : used
+  WORKFLOWS }o..|| LINES : used
   WORKFLOWS {
     int Id PK
     varchar(50) Code UK
     nvarchar(100) Name
-    tinyint Type
+    tinyint Status
     int LineId FK
     bit IsDelete
     int CreatedBy
@@ -180,8 +180,8 @@ erDiagram
     bit IsDelete
     int CreatedBy
     datetime2 CreatedAt
-    int UpdatedBy
-    datetime2 UpdatedAt
+    int? UpdatedBy
+    datetime2? UpdatedAt
   }
   USERS }o..|| SITES : in
   USERS }o..|| AREAS : in
@@ -189,12 +189,12 @@ erDiagram
     int Id PK
     varchar(50) Code UK
     nvarchar(100) Name
-    int SiteId FK
+    int? SiteId FK
     int? AreaId FK
     bit IsDelete
     int CreatedBy
     datetime2 CreatedAt
-    int UpdatedBy
-    datetime2 UpdatedAt
+    int? UpdatedBy
+    datetime2? UpdatedAt
   }
 ```
