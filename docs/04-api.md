@@ -42,7 +42,7 @@
 {
   "success": true,
   "code": "SUCCESS",
-  "message": "Thao tác thành công",
+  "message": "Operation completed successfully",
   "data": {},
   "errors": null,
   "timestamp": "2026-12-15T10:30:00Z"
@@ -51,14 +51,15 @@
 | Field | Kiểu dữ liệu | Mô tả |
 | --- | --- | --- |
 | success | boolean | Thành công hay thất bại |
-| code | string | Business Code |
-| message | string | Thông báo cho người dùng |
+| code | string | Business Code, thống nhất với FE để hiện thị thông báo tiếng việt |
+| message | string | Thông báo của BE, thường là tiếng anh |
 | data | object/array/null | Dữ liệu trả về |
-| errors | array/null | Chi tiết lỗi |
+| errors | array/null | Chi tiết lỗi, 1 mã lỗi có thể chứa nhiều lỗi khác nhau |
 | timestamp | datetime | Thời gian phản hồi giờ UTC chuẩn |
 
 ### 1.4. Cấu trúc api
-- Sử dụng route lồng cho api thêm, sửa, xóa dữ liệu do nó thể hiện được quan hệ cha - con chặt chẽ
+- Sử dụng route lồng cho api thêm do nó thể hiện được quan hệ cha - con chặt chẽ
+- Sử dụng route phẳng cho sửa, xóa dữ liệu thể hiện tác động đến đúng dữ liệu đang cần sửa, xóa và do có Id của đối tượng rồi thì cũng sẽ tìm được Id cha không giống như thêm mới
 - Sử dụng route phẳng cho api xem danh sách để dễ dàng kết hợp các điều kiện trong query mà không cần có 1 api mới
 
 ## 2. Resource
@@ -70,7 +71,7 @@
 | 1 | Tạo mới nhà máy | /api/sites | POST | Admin | FR1 | CREATED | SITE_CODE_EXISTS |
 | 2 | Sửa nhà máy | /api/sites/{siteId} | PATCH | Admin | FR1 | UPDATED | SITE_NOT_FOUND, SITE_CODE_EXISTS |
 | 3 | Xóa nhà máy | /api/sites/{siteId} | DELETE | Admin | FR1, BR9 | DELETED | SITE_NOT_FOUND, SITE_HAS_DEPENDENCIES |
-| 4 | Xem danh sách nhà máy | /api/sites?page=1&pageIndex=10&keyword=word | GET | Admin | FR1 | SUCCESS, NO_CONTENT | |
+| 4 | Xem danh sách nhà máy | /api/sites?pageIndex=1&pageSize=10&keyword=word | GET | Admin | FR1 | SUCCESS | |
 | 5 | Xem chi tiết thông tin nhà máy | /api/sites/{siteId} | GET | Admin | FR1 | SUCCESS | SITE_NOT_FOUND |
 
 ### Xưởng - Areas
@@ -80,21 +81,21 @@
 | 1 | Tạo mới xưởng | /api/sites/{siteId}/areas | POST | Admin, Quản lý nhà máy | FR2, BR1 | CREATED | AREA_CODE_EXISTS, SITE_NOT_FOUND, SITE_FORBIDDEN |
 | 2 | Sửa xưởng | /api/areas/{areaId} | PATCH | Admin, Quản lý nhà máy | FR2, BR1, BR6 | UPDATED | AREA_NOT_FOUND, AREA_CODE_EXISTS, AREA_FORBIDDEN |
 | 3 | Xóa xưởng | /api/areas/{areaId} | DELETE | Admin, Quản lý nhà máy | FR2, BR1, BR9 | DELETED | AREA_NOT_FOUND, AREA_HAS_DEPENDENCIES, AREA_FORBIDDEN |
-| 4 | Xem danh sách xưởng | /api/areas?siteId=1&page=1&pageIndex=10&keyword=word | GET | Admin, Quản lý nhà máy | FR2, FR9, FR10, BR1 | SUCCESS, NO_CONTENT | SITE_NOT_FOUND, AREA_FORBIDDEN |
+| 4 | Xem danh sách xưởng | /api/areas?siteId=1&pageIndex=1&pageSize=10&keyword=word | GET | Admin, Quản lý nhà máy | FR2, FR9, FR10, BR1 | SUCCESS | SITE_NOT_FOUND, AREA_FORBIDDEN |
 | 5 | Xem chi tiết thông tin xưởng | /api/areas/{areaId} | GET | Admin, Quản lý nhà máy | FR2, BR1 | SUCCESS | AREA_NOT_FOUND, AREA_FORBIDDEN |
 
 ### Dây chuyền - Lines
 
 | STT | Mô tả | Route | Method | Actor được gọi | FR/BR liên quan | Mã thành công | Mã thất bại |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Tạo mới dây chuyền | /api/areas/{areaId}/lines | POST | Admin, Quản lý nhà máy | FR3, BR2 | CREATED | LINE_CODE_EXISTS, LINE_FORBIDDEN, AREA_NOT_FOUND, AREA_FORBIDDEN |
-| 2 | Sửa nhà dây chuyền | /api/lines/{lineId} | PATCH | Admin, Quản lý nhà máy | FR3, BR2, BR7 | UPDATED | LINE_CODE_EXISTS, LINE_NOT_FOUND, LINE_FORBIDDEN |
-| 3 | Xóa nhà dây chuyền | /api/lines/{lineId} | DELETE | Admin, Quản lý nhà máy | FR3, BR2, BR9 | DELETED |LINE_NOT_FOUND, LINE_HAS_DEPENDENCIES, LINE_FORBIDDEN |
-| 4 | Xem danh sách dây chuyền | /api/lines?areaId=1&page=1&pageIndex=10&keyword=word | GET | Admin, Quản lý nhà máy, Quản lý xưởng | FR3, FR8, BR2 | SUCCESS, NO_CONTENT | AREA_NOT_FOUND, AREA_FORBIDDEN |
+| 1 | Tạo mới dây chuyền | /api/areas/{areaId}/lines | POST | Admin, Quản lý nhà máy, Quản lý xưởng | FR3, BR2 | CREATED | LINE_CODE_EXISTS, LINE_FORBIDDEN, AREA_NOT_FOUND, AREA_FORBIDDEN |
+| 2 | Sửa nhà dây chuyền | /api/lines/{lineId} | PATCH | Admin, Quản lý nhà máy, Quản lý xưởng | FR3, BR2, BR7 | UPDATED | LINE_CODE_EXISTS, LINE_NOT_FOUND, LINE_FORBIDDEN |
+| 3 | Xóa nhà dây chuyền | /api/lines/{lineId} | DELETE | Admin, Quản lý nhà máy, Quản lý xưởng | FR3, BR2, BR9 | DELETED |LINE_NOT_FOUND, LINE_HAS_DEPENDENCIES, LINE_FORBIDDEN |
+| 4 | Xem danh sách dây chuyền | /api/lines?areaId=1&pageIndex=1&pageSize=10&keyword=word | GET | Admin, Quản lý nhà máy, Quản lý xưởng | FR3, FR8, BR2 | SUCCESS | AREA_NOT_FOUND, AREA_FORBIDDEN |
 | 5 | Xem chi tiết thông tin dây chuyền | /api/lines/{lineId} | GET | Admin, Quản lý nhà máy, Quản lý xưởng | FR3, BR2 | SUCCESS | LINE_NOT_FOUND, LINE_FORBIDDEN |
-| 6 | Chuyển trạng thái dây chuyền sang hoạt động | /api/lines/{lineId}/active | PATCH | Admin, Quản lý nhà máy, Quản lý xưởng | | SUCCESS | LINE_NOT_FOUND, LINE_FORBIDDEN, LINES_INVALID_STATUS, LINES_HAS_NO_WORKFLOWS |
-| 7 | Chuyển trạng thái dây chuyền sang bảo trì | /api/lines/{lineId}/maintenance | PATCH | Admin, Quản lý nhà máy, Quản lý xưởng | | SUCCESS | LINE_NOT_FOUND, LINE_FORBIDDEN, LINES_INVALID_STATUS, LINES_HAS_NO_WORKFLOWS |
-| 8 | Chuyển trạng thái dây chuyền sang khoá | /api/lines/{lineId}/disabled | PATCH | Admin, Quản lý nhà máy, Quản lý xưởng | | SUCCESS | LINE_NOT_FOUND, LINE_FORBIDDEN, LINES_INVALID_STATUS, LINES_HAS_NO_WORKFLOWS |
+| 6 | Chuyển trạng thái dây chuyền sang hoạt động | /api/lines/{lineId}/active | PATCH | Admin, Quản lý nhà máy, Quản lý xưởng | | UPDATED | LINE_NOT_FOUND, LINE_FORBIDDEN, LINES_INVALID_STATUS, LINES_HAS_NO_WORKFLOWS |
+| 7 | Chuyển trạng thái dây chuyền sang bảo trì | /api/lines/{lineId}/maintenance | PATCH | Admin, Quản lý nhà máy, Quản lý xưởng | | UPDATED | LINE_NOT_FOUND, LINE_FORBIDDEN, LINES_INVALID_STATUS, LINES_HAS_NO_WORKFLOWS |
+| 8 | Chuyển trạng thái dây chuyền sang khoá | /api/lines/{lineId}/disabled | PATCH | Admin, Quản lý nhà máy, Quản lý xưởng | | UPDATED | LINE_NOT_FOUND, LINE_FORBIDDEN, LINES_INVALID_STATUS, LINES_HAS_NO_WORKFLOWS |
 
 - Nhóm lỗi dữ liệu
 
@@ -110,7 +111,7 @@
 | 1 | Tạo mới trạm | /api/lines/{lineId}/workstations | POST | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | FR4, BR4 | CREATED | WORKSTATION_CODE_EXISTS, LINE_NOT_FOUND, LINE_FORBIDDEN |
 | 2 | Sửa trạm | /api/workstations/{workstationId} | PATCH | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | FR4, BR4, BR8 | UPDATED | WORKSTATION_CODE_EXISTS, WORKSTATION_NOT_FOUND, WORKSTATION_FORBIDDEN |
 | 3 | Xóa trạm | /api/workstations/{workstationId} | DELETE | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | FR4, BR4, BR9 | DELETED | WORKSTATION_NOT_FOUND, WORKSTATION_HAS_DEPENDENCIES, WORKSTATION_FORBIDDEN |
-| 4 | Xem danh sách trạm | /api/workstations?lineId=1&page=1&pageIndex=10&keyword=word | GET | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | FR4, BR4 | SUCCESS, NO_CONTENT | LINE_NOT_FOUND, LINE_FORBIDDEN |
+| 4 | Xem danh sách trạm | /api/workstations?lineId=1&pageIndex=1&pageSize=10&keyword=word | GET | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | FR4, BR4 | SUCCESS | LINE_NOT_FOUND, LINE_FORBIDDEN |
 | 5 | Xem chi tiết thông tin trạm | /api/workstations/{workstationId} | GET | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | FR4, BR4 | SUCCESS | WORKSTATION_NOT_FOUND, WORKSTATION_FORBIDDEN |
 
 ### Vật phẩm - Items
@@ -120,7 +121,7 @@
 | 1 | Tạo mới vật phẩm | /api/items | POST | Admin, Quản lý nhà máy | FR6, BR5 | CREATED | ITEM_CODE_EXISTS |
 | 2 | Sửa vật phẩm | /api/items/{itemId} | PATCH | Admin, Quản lý nhà máy | FR6, BR5 | UPDATED | ITEM_CODE_EXISTS, ITEM_NOT_FOUND |
 | 3 | Xóa vật phẩm | /api/items/{itemId} | DELETE | Admin, Quản lý nhà máy | FR6, BR5 | DELETED | ITEM_NOT_FOUND, ITEM_HAS_DEPENDENCIES |
-| 4 | Xem danh sách vật phẩm | /api/items?page=1&pageIndex=10&keyword=word | GET | Mọi actor | FR6, FR7, BR5 | SUCCESS, NO_CONTENT | |
+| 4 | Xem danh sách vật phẩm | /api/items?pageIndex=1&pageSize=10&keyword=word | GET | Mọi actor | FR6, FR7, BR5 | SUCCESS | |
 | 5 | Xem chi tiết thông tin vật phẩm | /api/items/{itemId} | GET | Mọi actor | FR6, FR7, BR5 | SUCCESS | ITEM_NOT_FOUND |
 
 ### Nhân viên - Users
@@ -130,7 +131,7 @@
 | 1 | Tạo mới nhân viên | /api/users | POST | Admin, Quản lý nhà máy | FR5 | CREATED | USER_CODE_EXISTS, SITE_FORBIDDEN, AREA_FORBIDDEN |
 | 2 | Sửa nhân viên | /api/users/{userId} | PATCH | Admin, Quản lý nhà máy | FR5 | UPDATED | USER_CODE_EXISTS, USER_NOT_FOUND, USER_FORBIDDEN |
 | 3 | Xóa nhân viên | /api/users/{userId} | DELETE | Admin, Quản lý nhà máy | FR5 | DELETED | USER_NOT_FOUND, USER_FORBIDDEN |
-| 4 | Xem danh sách nhân viên | /api/users?siteId=1&areaId=1&page=1&pageIndex=10&keyword=word | GET | Admin, Quản lý nhà máy | FR5 | SUCCESS, NO_CONTENT | SITE_FORBIDDEN, AREA_FORBIDDEN |
+| 4 | Xem danh sách nhân viên | /api/users?siteId=1&areaId=1&pageIndex=1&pageSize=10&keyword=word | GET | Admin, Quản lý nhà máy | FR5 | SUCCESS | SITE_FORBIDDEN, AREA_FORBIDDEN |
 | 5 | Xem chi tiết thông tin nhân viên | /api/users/{userId} | GET | Admin, Quản lý nhà máy | FR5 | SUCCESS | USER_FORBIDDEN |
 
 ### Quy trình - Workflows
@@ -138,12 +139,14 @@
 | STT | Mô tả | Route | Method | Actor được gọi | FR/BR liên quan | Mã thành công | Mã thất bại |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Tạo mới quy trình | /api/lines/{lineId}/workflows | POST | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | FR11, BR3 | CREATED | WORKFLOW_CODE_EXISTS, LINE_NOT_FOUND, LINE_FORBIDDEN |
-| 2 | Sửa quy trình | /api/workflows/{workflowId} | PATCH | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | FR11, BR10 | UPDATED | WORKFLOW_CODE_EXISTS, WORKFLOW_NOT_FOUND, WORKFLOW_FORBIDDEN |
-| 3 | Xóa quy trình | /api/workflows/{workflowId} | DELETE | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | FR11 | DELETED | WORKFLOW_NOT_FOUND, WORKFLOW_FORBIDDEN, WORKFLOW_HAS_DEPENDENCIES |
-| 4 | Xem danh sách quy trình | /api/workflows?lineId=1&page=1&pageIndex=10&keyword=word | GET | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | FR11 | SUCCESS, NO_CONTENT | LINE_NOT_FOUND, LINE_FORBIDDEN |
+| 2 | Sửa quy trình chỉ sửa quy trình soạn thảo | /api/workflows/{workflowId} | PATCH | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | FR11, BR10 | UPDATED | WORKFLOW_CODE_EXISTS, WORKFLOW_NOT_FOUND, WORKFLOW_FORBIDDEN, WORKFLOW_INVALID_STATUS |
+| 3 | Xóa quy trình | /api/workflows/{workflowId} | DELETE | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | FR11 | DELETED | WORKFLOW_NOT_FOUND, WORKFLOW_FORBIDDEN, WORKFLOW_HAS_DEPENDENCIES, WORKFLOW_USED_IN_LINE |
+| 4 | Xem danh sách quy trình | /api/workflows?lineId=1&pageIndex=1&pageSize=10&keyword=word | GET | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | FR11 | SUCCESS | LINE_NOT_FOUND, LINE_FORBIDDEN |
 | 5 | Xem chi tiết thông tin quy trình | /api/workflows/{workflowId} | GET | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | FR11 | SUCCESS | WORKFLOW_FORBIDDEN |
-| 6 | Chuyển trạng thái quy trình (chỉ chuyền xuôi) | /api/workflows/{workflowId}/next | PATCH | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | | SUCCESS | WORKFLOW_INVALID_STATUS, WORKFLOW_HAS_NO_DETAILS, WORKFLOW_FORBIDDEN |
-| 7 | Mở khóa quy trình đã khóa | /api/workflows/{workflowId}/active | PATCH | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | | SUCCESS | WORKFLOW_INVALID_STATUS, WORKFLOW_FORBIDDEN |
+| 6 | Chuyển trạng thái quy trình (chỉ chuyền xuôi) | /api/workflows/{workflowId}/next | PATCH | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | | SUCCESS | WORKFLOW_INVALID_STATUS, WORKFLOW_HAS_NO_DETAILS, WORKFLOW_FORBIDDEN, WORKFLOW_USED_IN_LINE |
+| 7 | Mở khóa quy trình đã khóa | /api/workflows/{workflowId}/active | PATCH | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | | SUCCESS | WORKFLOW_INVALID_STATUS, WORKFLOW_FORBIDDEN, WORKFLOW_USED_IN_LINE |
+
+- WORKFLOW_USED_IN_LINE dùng chung cho việc báo dây chuyền đang hoạt động không thể xóa hoặc chuyển trạng thái khóa của quy trình và việc mở khóa 1 quy trình ở 1 dây chuyền đang có quy trình khác hoạt động.
 
 ### Quy trình chi tiết - WorkflowDetails
 
@@ -152,7 +155,7 @@
 | 1 | Tạo mới chi tiết quy trình | /api/workflows/{workflowId}/workflowDetails | POST | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | FR11, BR10 | CREATED | WORKFLOW_FORBIDDEN, WORKFLOW_NOT_FOUND |
 | 2 | Sửa chi tiết quy trình cho LINE đang soạn thảo | /api/workflowDetails/{workflowDetailId} | PATCH | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | FR11 | UPDATED | WORKFLOW_INVALID_STATUS, WORKFLOW_FORBIDDEN, WORKFLOW_NOT_FOUND |
 | 3 | Xóa chi tiết quy trình cho LINE đang soạn thảo | /api/workflowDetails/{workflowDetailId} | DELETE | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | FR11 | DELETED | WORKFLOW_INVALID_STATUS, WORKFLOW_FORBIDDEN, WORKFLOWDETAILS_NOT_FOUND |
-| 4 | Xem danh sách chi tiết quy trình | /api/workflowDetails?workflowId=1&page=1&pageIndex=10&keyword=word | GET | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | FR11 | SUCCESS, NO_CONTENT | WORKFLOW_NOT_FOUND, WORKFLOW_FORBIDDEN |
+| 4 | Xem danh sách chi tiết quy trình | /api/workflowDetails?workflowId=1&pageIndex=1&pageSize=10&keyword=word | GET | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | FR11 | SUCCESS | WORKFLOW_NOT_FOUND, WORKFLOW_FORBIDDEN |
 | 5 | Xem chi tiết thông tin chi tiết quy trình | /api/workflowDetails/{workflowDetailId} | GET | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | FR11 | SUCCESS | WORKFLOWDETAILS_NOT_FOUND |
 
 ## 3. Mẫu chi tiết cho Dây chuyền
@@ -179,7 +182,7 @@ Content-Type: application/json
 {
   "success": true,
   "code": "CREATED",
-  "message": "Thêm mới thành công",
+  "message": "Created successfully",
   "data": {
     "id": 3,
     "code": "LINE01",
@@ -200,25 +203,25 @@ Content-Type: application/json
 {
   "success": false,
   "code": "LINE_CODE_EXISTS",
-  "message" : "Mã dây chuyền đã tồn tại",
+  "message" : "Line code already exists",
   "data": null,
   "errors": [
-    "Mã dây chuyền đã tồn tại"
+    "Line code already exists"
   ],
   "timestamp": "2026-12-15T10:30:00Z"
 }
 ```
 
 - Response - Xưởng không tồn tại
-> HTTP 409
+> HTTP 404
 ```
 {
   "success": false,
-  "code": "AREA_CODE_EXISTS",
-  "message" : "Xưởng không tồn tại",
+  "code": "AREA_NOT_FOUND",
+  "message" : "Area not found",
   "data": null,
   "errors": [
-    "Xưởng không tồn tại"
+    "Area not found"
   ],
   "timestamp": "2026-12-15T10:30:00Z"
 }
@@ -243,7 +246,7 @@ Content-Type: application/json
 {
   "success": true,
   "code": "UPDATED",
-  "message": "Cập nhật thành công",
+  "message": "Updated successfully",
   "data": {
     "id": 3,
     "code": "LINE01",
@@ -251,25 +254,25 @@ Content-Type: application/json
     "areaId": 1,
     "status": 0,
     "createdAt": "2026-12-15T10:30:00Z",
-    "updatedAt": "2026-13-15T10:30:00Z"
+    "updatedAt": "2026-12-16T10:30:00Z"
   },
   "errors": null,
-  "timestamp": "2026-13-15T10:30:00Z"
+  "timestamp": "2026-12-16T10:30:00Z"
 }
 ```
 
 - Response - Dây chuyền không tồn tại
-> HTTP 409
+> HTTP 404
 ```
 {
   "success": false,
   "code": "LINE_NOT_FOUND",
-  "message" : "Dây chuyền không tồn tại",
+  "message" : "Line not found",
   "data": null,
   "errors": [
-    "Dây chuyền không tồn tại"
+    "Line not found"
   ],
-  "timestamp": "2026-15-15T10:30:00Z"
+  "timestamp": "2026-12-15T10:30:00Z"
 }
 ```
 
@@ -286,12 +289,12 @@ Content-Type: application/json
 {
   "success": true,
   "code": "DELETED",
-  "message": "Xóa thành công",
+  "message": "Deleted successfully",
   "data": {
     "id": 3
   },
   "errors": null,
-  "timestamp": "2026-16-15T10:30:00Z"
+  "timestamp": "2026-12-17T10:30:00Z"
 }
 ```
 
@@ -301,12 +304,12 @@ Content-Type: application/json
 {
   "success": false,
   "code": "LINE_HAS_DEPENDENCIES",
-  "message": "Có dữ liệu con đang hoạt động"
+  "message": "Active child data exists",
   "data": null,
   "errors": [
-    "Có dữ liệu con đang hoạt động"
+    "Active child data exists"
   ],
-  "timestamp": "2026-16-15T10:30:00Z"
+  "timestamp": "2026-12-17T10:30:00Z"
 }
 ```
 
@@ -314,7 +317,7 @@ Content-Type: application/json
 - Request
 ```
 </> HTTP
-GET /api/lines?areaId=1&page=1&pageIndex=10&keyword=LINE
+GET /api/lines?areaId=1&pageIndex=1&pageSize=10&keyword=LINE
 ```
 - Response - Thành công
 > HTTP 200
@@ -322,14 +325,14 @@ GET /api/lines?areaId=1&page=1&pageIndex=10&keyword=LINE
 {
   "success": true,
   "code": "SUCCESS",
-  "message": "Lấy thông tin thành công",
+  "message": "Data retrieved successfully",
   "data": {
     "items": [
       {
         "id": 1,
         "code": "LINE01",
         "name": "Dây chuyền hàn mạch",
-        "areaId": 1
+        "areaId": 1,
         "status": 0,
         "createdAt": "2026-12-15T10:30:00Z",
         "updatedAt": null
@@ -338,14 +341,14 @@ GET /api/lines?areaId=1&page=1&pageIndex=10&keyword=LINE
         "id": 2,
         "code": "LINE02",
         "name": "Dây chuyền lắp ráp đèn led buld",
-        "areaId": 1
+        "areaId": 1,
         "status": 1,
         "createdAt": "2026-12-15T10:30:00Z",
-        "updatedAt": "2026-13-15T10:30:00Z"
+        "updatedAt": "2026-12-16T10:30:00Z"
       }
     ],
     "pagination": {
-      "page": 1,
+      "pageIndex": 1,
       "pageSize": 10,
       "totalItems": 2,
       "totalPages": 1
@@ -357,11 +360,11 @@ GET /api/lines?areaId=1&page=1&pageIndex=10&keyword=LINE
 ```
 
 - Response - Không có dữ liệu
-> HTTP 204
+> HTTP 200
 ```
 {
   "success": true,
-  "code": "NO_CONTENT",
+  "code": "SUCCESS",
   "message": "Lấy thông tin thành công",
   "data": {
     "items": [],
@@ -390,12 +393,12 @@ GET /api/lines/1
 {
   "success": true,
   "code": "SUCCESS",
-  "message": "Lấy thông tin thành công",
+  "message": "Data retrieved successfully",
   "data": {
     "id": 1,
     "code": "LINE01",
     "name": "Dây chuyền hàn mạch",
-    "areaId": 1
+    "areaId": 1,
     "status": 0,
     "createdAt": "2026-12-15T10:30:00Z",
     "updatedAt": null,
@@ -420,8 +423,8 @@ PATCH /api/lines/1/active
 ```
 {
   "success": true,
-  "code": "UPDATED",
-  "message": "Cập nhật thành công",
+  "code": "SUCCESS",
+  "message": "Operation completed successfully",
   "data": {
     "id": 1,
     "code": "LINE01",
@@ -429,10 +432,10 @@ PATCH /api/lines/1/active
     "areaId": 1,
     "status": 1,
     "createdAt": "2026-12-15T10:30:00Z",
-    "updatedAt": "2026-13-15T10:30:00Z"
+    "updatedAt": "2026-12-16T10:30:00Z"
   },
   "errors": null,
-  "timestamp": "2026-13-15T10:30:00Z"
+  "timestamp": "2026-12-16T10:30:00Z"
 }
 ```
 
@@ -442,12 +445,12 @@ PATCH /api/lines/1/active
 {
   "success": false,
   "code": "LINES_HAS_NO_WORKFLOWS",
-  "message": "Không thể cho hoạt động dây chuyền chưa có quy trình làm việc"
+  "message": "Cannot activate a line that has no workflow",
   "data": null,
   "errors": [
-    "Không thể cho hoạt động dây chuyền chưa có quy trình làm việc"
+    "Cannot activate a line that has no workflow"
   ],
-  "timestamp": "2026-16-15T10:30:00Z"
+  "timestamp": "2026-12-17T10:30:00Z"
 }
 ```
 
@@ -463,8 +466,8 @@ PATCH /api/lines/1/maintenance
 ```
 {
   "success": true,
-  "code": "UPDATED",
-  "message": "Cập nhật thành công",
+  "code": "SUCCESS",
+  "message": "Operation completed successfully",
   "data": {
     "id": 1,
     "code": "LINE01",
@@ -472,10 +475,10 @@ PATCH /api/lines/1/maintenance
     "areaId": 1,
     "status": 2,
     "createdAt": "2026-12-15T10:30:00Z",
-    "updatedAt": "2026-13-15T10:30:00Z"
+    "updatedAt": "2026-12-16T10:30:00Z"
   },
   "errors": null,
-  "timestamp": "2026-13-15T10:30:00Z"
+  "timestamp": "2026-12-16T10:30:00Z"
 }
 ```
 
@@ -485,12 +488,12 @@ PATCH /api/lines/1/maintenance
 {
   "success": false,
   "code": "LINES_INVALID_STATUS",
-  "message": "Chuyển trạng thái dây chuyền không hợp lệ"
+  "message": "Invalid line status transition",
   "data": null,
   "errors": [
-    "Chuyển trạng thái dây chuyền không hợp lệ"
+    "Invalid line status transition"
   ],
-  "timestamp": "2026-16-15T10:30:00Z"
+  "timestamp": "2026-12-17T10:30:00Z"
 }
 ```
 
@@ -505,8 +508,8 @@ PATCH /api/lines/1/disabled
 ```
 {
   "success": true,
-  "code": "UPDATED",
-  "message": "Cập nhật thành công",
+  "code": "SUCCESS",
+  "message": "Operation completed successfully",
   "data": {
     "id": 1,
     "code": "LINE01",
@@ -514,10 +517,10 @@ PATCH /api/lines/1/disabled
     "areaId": 1,
     "status": 3,
     "createdAt": "2026-12-15T10:30:00Z",
-    "updatedAt": "2026-13-15T10:30:00Z"
+    "updatedAt": "2026-12-16T10:30:00Z"
   },
   "errors": null,
-  "timestamp": "2026-13-15T10:30:00Z"
+  "timestamp": "2026-12-16T10:30:00Z"
 }
 ```
 
@@ -527,11 +530,11 @@ PATCH /api/lines/1/disabled
 {
   "success": false,
   "code": "LINES_INVALID_STATUS",
-  "message": "Chuyển trạng thái dây chuyền không hợp lệ"
+  "message": "Invalid line status transition",
   "data": null,
   "errors": [
-    "Chuyển trạng thái dây chuyền không hợp lệ"
+    "Invalid line status transition"
   ],
-  "timestamp": "2026-16-15T10:30:00Z"
+  "timestamp": "2026-12-17T10:30:00Z"
 }
 ```

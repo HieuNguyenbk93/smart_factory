@@ -53,3 +53,9 @@
 - Lựa chọn: không có chi tiết quy trình trùng thứ tự
 - Phương án bị loại: cho phép quy trình chi tiết cùng thứ tự trong 1 quy trình
 - Lý do: trên dây chuyền mọi trạm đều phải đặt theo thứ tự. Việc cùng thứ tự sẽ không phân biệt được công việc làm trước làm sau. Chặn không được trùng bằng cách dùng unique index của WorkflowId và OrderInLine ở db. BE cũng cần bắt được lỗi này để không báo lỗi chung chung giống với lỗi trùng mã khi có race condition
+
+## Quyết định 10
+- Bối cảnh: có cho xóa hoặc khóa quy trình khi dây chuyền đang hoạt động không
+- Lựa chọn: không cho
+- Phương án bị loại: có cho phép xóa
+- Lý do: không cho phép xóa để để bảo dây chuyền đang hoạt động luôn phải có quy trình. Filter index sẽ bảo vệ cho việc này. Đảm bảo khi dây chuyền hoạt động thì chỉ có 1 quy trình đang hoạt động. Vậy khi muốn thay đổi quy trình cho dây chuyền, cần chuyển dây truyền về trạng thái bảo dưỡng rồi mới thiết lập quy trình.

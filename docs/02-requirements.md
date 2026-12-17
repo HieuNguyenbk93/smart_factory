@@ -11,12 +11,12 @@
 
 | Từ trạng thái | Sang trạng thái | Người được chuyển | Điều kiện |
 | --- | --- | --- | --- |
-| Khởi tạo | Sử dụng | Admin, Quản lý xưởng, Quản lý dây chuyền | Có quy trình làm việc trong dây chuyền |
-| Sử dụng | Bảo trì | Admin, Quản lý xưởng, Quản lý dây chuyền | Không có |
-| Bảo trì | Sử dụng | Admin, Quản lý xưởng, Quản lý dây chuyền | Không có |
-| Sử dụng | Khóa | Admin, Quản lý xưởng, Quản lý dây chuyền | Không có |
-| Bảo trì | Khóa | Admin, Quản lý xưởng, Quản lý dây chuyền | Không có |
-| Khóa | Sử dụng | Admin, Quản lý xưởng, Quản lý dây chuyền | Không có |
+| Khởi tạo | Sử dụng | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | Có quy trình làm việc trong dây chuyền |
+| Sử dụng | Bảo trì | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | Không có |
+| Bảo trì | Sử dụng | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | Không có |
+| Sử dụng | Khóa | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | Không có |
+| Bảo trì | Khóa | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | Không có |
+| Khóa | Sử dụng | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | Không có |
 
 Ngoài bảng trên thì đều bị cấm chuyển
 
