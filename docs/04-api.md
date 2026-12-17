@@ -1,0 +1,496 @@
+# Tài liệu API
+
+## 1. Quy tắc chung
+
+### 1.1. Mã thành công
+
+| Business Code | Ý nghĩa | HTTP Status |
+| --- | --- | --- |
+| SUCCESS | Thành công chung | 200 |
+| CREATED | Tạo mới thành công | 201 |
+| UPDATED | Cập nhật thành công | 200 |
+| DELETED | Xóa thành công | 200 |
+| NO_CONTENT | Thành công, không có dữ liệu trả về | 204 |
+
+### 1.2. Mã thất bại
+
+1. Nhóm lỗi Request / Validation
+| Business Code | Ý nghĩa | HTTP Status |
+| --- | --- | --- |
+| INVALID_REQUEST | Request không hợp lệ | 400 |
+| VALIDATION_ERROR | Dữ liệu không vượt qua validation | 400 |
+| MISSING_REQUIRED_FIELD | Thiếu trường bắt buộc | 400 |
+| INVALID_FIELD_FORMAT | Sai định dạng trường dữ liệu | 400 |
+
+2. Nhóm lỗi dữ liệu
+| Business Code | Ý nghĩa | HTTP Status |
+| --- | --- | --- |
+| ..._NOT_FOUND | Không tìm thấy resource | 404 |
+| ..._CODE_EXISTS | Mã đã tồn tại | 409 |
+| ..._HAS_DEPENDENCIES | Resource đang có dữ liệu liên quan không thể xóa | 409 |
+
+3. Nhóm lỗi hệ thống
+| Business Code | Ý nghĩa | HTTP Status |
+| --- | --- | --- |
+| INTERNAL_SERVER_ERROR | Lỗi hệ thống | 500 |
+| DATABASE_ERROR | Lỗi cơ sở dữ liệu | 500 |
+| SERVICE_UNAVAILABLE | Dịch vụ không khả dụng | 503 |
+
+### 1.3. Cấu trúc json
+```
+{
+  "success": true,
+  "code": "SUCCESS",
+  "message": "Thao tác thành công",
+  "data": {},
+  "errors": null,
+  "timestamp": "2026-12-15T10:30:00Z"
+}
+```
+| Field | Kiểu dữ liệu | Mô tả |
+| --- | --- | --- |
+| success | boolean | Thành công hay thất bại |
+| code | string | Business Code |
+| message | string | Thông báo cho người dùng |
+| data | object/array/null | Dữ liệu trả về |
+| errors | array/null | Chi tiết lỗi |
+| timestamp | datetime | Thời gian phản hồi giờ UTC chuẩn |
+
+## 2. Resource
+
+### Nhà máy - Sites
+
+| STT | Mô tả | Route | Method | Actor được gọi | FR/BR liên quan |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Tạo mới nhà máy | /api/sites | POST | Admin | FR1 |
+| 2 | Sửa nhà máy | /api/sites/{siteId} | PUT | Admin | FR1 |
+| 3 | Xóa nhà máy | /api/sites/{siteId} | DELETE | Admin | FR1, BR9 |
+| 4 | Xem danh sách nhà máy | /api/sites | GET | Admin | FR1 |
+| 5 | Xem chi tiết thông tin nhà máy | /api/sites/{siteId} | GET | Admin | FR1 |
+
+### Xưởng - Areas
+
+| STT | Mô tả | Route | Method | Actor được gọi | FR/BR liên quan |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Tạo mới xưởng | /api/site/{siteId}/areas | POST | Admin, Quản lý nhà máy | FR2, BR1 |
+| 2 | Sửa xưởng | /api/areas/{areaId} | PUT | Admin, Quản lý nhà máy | FR2, BR1, BR6 |
+| 3 | Xóa xưởng | /api/areas/{areaId} | DELETE | Admin, Quản lý nhà máy | FR2, BR1, BR9 |
+| 4 | Xem danh sách xưởng | /api/areas | GET | Admin, Quản lý nhà máy | FR2, FR9, FR10, BR1 |
+| 5 | Xem chi tiết thông tin xưởng | /api/areas/{areaId} | GET | Admin, Quản lý nhà máy | FR2, BR1 |
+
+### Dây chuyền - Lines
+
+| STT | Mô tả | Route | Method | Actor được gọi | FR/BR liên quan |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Tạo mới dây chuyền | /api/areas/{areaId}/lines | POST | Admin, Quản lý nhà máy, Quản lý xưởng | FR3, BR2 |
+| 2 | Sửa nhà dây chuyền | /api/lines/{lineId} | PUT | Admin, Quản lý nhà máy, Quản lý xưởng | FR3, BR2, BR7 |
+| 3 | Xóa nhà dây chuyền | /api/lines/{lineId} | DELETE | Admin, Quản lý nhà máy, Quản lý xưởng | FR3, BR2, BR9 |
+| 4 | Xem danh sách dây chuyền | /api/lines | GET | Admin, Quản lý nhà máy, Quản lý xưởng | FR3, FR8, BR2 |
+| 5 | Xem chi tiết thông tin dây chuyền | /api/lines/{lineId} | GET | Admin, Quản lý nhà máy, Quản lý xưởng | FR3, BR2 |
+| 6 | Chuyển trạng thái dây chuyền sang hoạt động | /api/lines/{lineId}/active | PUT | Admin, Quản lý nhà máy, Quản lý xưởng | |
+| 7 | Chuyển trạng thái dây chuyền sang bảo trì | /api/lines/{lineId}/maintenance | PUT | Admin, Quản lý nhà máy, Quản lý xưởng | |
+| 8 | Chuyển trạng thái dây chuyền sang khoá | /api/lines/{lineId}/disabled | PUT | Admin, Quản lý nhà máy, Quản lý xưởng | |
+
+- Nhóm lỗi dữ liệu
+| Business Code | Ý nghĩa | HTTP Status |
+| --- | --- | --- |
+| LINES_INVALID_STATUS | Dây chuyền ở trạng thái không hợp lệ để chuyển trạng thái | 409 |
+| LINES_HAS_NO_WORKFLOWS | Dây chuyền chưa thiết lập quy trình để hoạt động | 409 |
+
+### Trạm - Workstations
+
+| STT | Mô tả | Route | Method | Actor được gọi | FR/BR liên quan |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Tạo mới trạm | /api/lines/{lineId}/workstations | POST | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | FR4, BR4 |
+| 2 | Sửa trạm | /api/workstations/{workstationId} | PUT | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | FR4, BR4, BR8 |
+| 3 | Xóa trạm | /api/workstations/{workstationId} | DELETE | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | FR4, BR4, BR9 |
+| 4 | Xem danh sách trạm | /api/workstations | GET | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | FR4, BR4 |
+| 5 | Xem chi tiết thông tin trạm | /api/workstations/{workstationId} | GET | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | FR4, BR4 |
+
+### Vật phẩm - Items
+
+| STT | Mô tả | Route | Method | Actor được gọi | FR/BR liên quan |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Tạo mới vật phẩm | /api/items | POST | Admin, Quản lý nhà máy | FR6, BR5 |
+| 2 | Sửa vật phẩm | /api/items/{itemId} | PUT | Admin, Quản lý nhà máy | FR6, BR5 |
+| 3 | Xóa vật phẩm | /api/items/{itemId} | DELETE | Admin, Quản lý nhà máy | FR6, BR5 |
+| 4 | Xem danh sách vật phẩm | /api/items | GET | Mọi actor | FR6, FR7, BR5 |
+| 5 | Xem chi tiết thông tin vật phẩm | /api/items/{itemId} | GET | Mọi actor | FR6, FR7, BR5 |
+
+### Nhân viên - Users
+
+| STT | Mô tả | Route | Method | Actor được gọi | FR/BR liên quan |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Tạo mới nhân viên | /api/users | POST | Admin, Quản lý nhà máy | FR5 |
+| 2 | Sửa nhân viên | /api/users/{userId} | PUT | Admin, Quản lý nhà máy | FR5 |
+| 3 | Xóa nhân viên | /api/users/{userId} | DELETE | Admin, Quản lý nhà máy | FR5 |
+| 4 | Xem danh sách nhân viên | /api/users | GET | Admin, Quản lý nhà máy | FR5 |
+| 5 | Xem chi tiết thông tin nhân viên | /api/users/{userId} | GET | Admin, Quản lý nhà máy | FR5 |
+
+### Quy trình - Workflows
+
+| STT | Mô tả | Route | Method | Actor được gọi | FR/BR liên quan |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Tạo mới quy trình | /api/line/{lineId}/workflows | POST | Admin | FR11, BR3 |
+| 2 | Sửa quy trình | /api/workflows/{workflowId} | PUT | Admin | FR11, BR10 |
+| 3 | Xóa quy trình | /api/workflows/{workflowId} | DELETE | Admin | FR11 |
+| 4 | Xem danh sách quy trình | /api/workflows | GET | Admin | FR11 |
+| 5 | Xem chi tiết thông tin quy trình | /api/workflows/{workflowId} | GET | Admin | FR11 |
+
+### Quy trình chi tiết - WorkflowDetails
+
+| STT | Mô tả | Route | Method | Actor được gọi | FR/BR liên quan |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Tạo mới chi tiết quy trình | /api/workflows/{workflowId}/workflowDetails | POST | Admin | FR11, BR10 |
+| 2 | Sửa chi tiết quy trình | /api/workflowDetails/{workflowDetailId} | PUT | Admin | FR11 |
+| 3 | Xóa chi tiết quy trình | /api/workflowDetails/{workflowDetailId} | DELETE | Admin | FR11 |
+| 4 | Xem danh sách chi tiết quy trình | /api/workflowDetails | GET | Admin | FR11 |
+| 5 | Xem chi tiết thông tin chi tiết quy trình | /api/workflowDetails/{workflowDetailId} | GET | Admin | FR11 |
+
+## 3. Mẫu chi tiết cho Dây chuyền
+
+### 3.1. Tạo mới dây chuyền
+- Request
+```
+</> HTTP
+POST /api/areas/1/lines
+Content-Type: application/json
+```
+```
+</> JSON
+{
+  "code": "LINE01",
+  "name": "Dây chuyền sản sản xuất bản mạch driver"
+}
+```
+- Response thành công   
+> HTTP 201
+```
+{
+  "success": true,
+  "code": "SUCCESS",
+  "message": "Thêm mới thành công",
+  "data": {
+    "id": 3,
+    "code": "LINE01",
+    "name": "Dây chuyền sản sản xuất bản mạch driver",
+    "areaId": 1,
+    "status": 0,
+    "isDelete": 0,
+    "createdAt": "2026-12-15T10:30:00Z",
+    "updatedAt": null
+  },
+  "errors": null,
+  "timestamp": "2026-12-15T10:30:00Z"
+}
+```
+- Response - Mã nhà máy đã tồn tại
+> HTTP 409
+```
+{
+  "success": false,
+  "code": "LINE_CODE_EXISTS",
+  "message" : "Mã nhà máy đã tồn tại",
+  "data": null,
+  "errors": [
+    "Mã nhà máy đã tồn tại"
+  ],
+  "timestamp": "2026-12-15T10:30:00Z"
+}
+```
+
+### 3.2. Sửa nhà dây chuyền
+- Request
+```
+</> HTTP
+PUT /api/lines/3
+Content-Type: application/json
+```
+```
+</> JSON
+{
+  "name": "Dây chuyền sản sản xuất bản mạch LED"
+}
+```
+- Response thành công   
+> HTTP 200
+```
+{
+  "success": true,
+  "code": "SUCCESS",
+  "message": "Cập nhật thành công",
+  "data": {
+    "id": 3,
+    "code": "LINE01",
+    "name": "Dây chuyền sản sản xuất bản mạch LED",
+    "areaId": 1,
+    "status": 0,
+    "isDelete": 0,
+    "createdAt": "2026-12-15T10:30:00Z",
+    "updatedAt": "2026-13-15T10:30:00Z"
+  },
+  "errors": null,
+  "timestamp": "2026-13-15T10:30:00Z"
+}
+```
+- Response - Dây chuyền không tồn tại
+> HTTP 409
+```
+{
+  "success": false,
+  "code": "LINE_CODE_EXISTS",
+  "message" : "Dây chuyền không tồn tại",
+  "data": null,
+  "errors": [
+    "Dây chuyền không tồn tại"
+  ],
+  "timestamp": "2026-15-15T10:30:00Z"
+}
+```
+
+### 3.3. Xóa nhà dây chuyền
+- Request
+```
+</> HTTP
+DELETE /api/lines/3
+Content-Type: application/json
+```
+- Response - Thành công
+> HTTP 200
+```
+{
+  "success": true,
+  "code": "SUCCESS",
+  "message": "Xóa thành công",
+  "data": {
+    id: 3
+  },
+  "errors": null,
+  "timestamp": "2026-16-15T10:30:00Z"
+}
+```
+- Response - Không thành công do có con đang hoạt động
+> HTTP 409
+```
+{
+  "success": false,
+  "code": "LINE_HAS_DEPENDENCIES",
+  "message": "Có dữ liệu con đang hoạt động"
+  "data": null,
+  "error": [
+    "Có dữ liệu con đang hoạt động"
+  ],
+  "timestamp": "2026-16-15T10:30:00Z"
+}
+```
+
+### 3.4. Xem danh sách dây chuyền
+- Request
+```
+</> HTTP
+GET /api/lines?areaId=1&page=1&pageIndex=10&keyword=LINE
+```
+- Response - Thành công
+```
+{
+  "success": true,
+  "code": "SUCCESS",
+  "message": "Lấy thông tin thành công",
+  "data": {
+    "items": [
+      {
+        "id": 1,
+        "code": "LINE01",
+        "name": "Dây chuyền hàn mạch",
+        "areaId": 1
+        "status": 0,
+        "isDelete": 0,
+        "createdAt": "2026-12-15T10:30:00Z",
+        "updatedAt": null
+      },
+      {
+        "id": 2,
+        "code": "LINE02",
+        "name": "Dây chuyền lắp ráp đèn led buld",
+        "areaId": 1
+        "status": 1,
+        "isDelete": 0,
+        "createdAt": "2026-12-15T10:30:00Z",
+        "updatedAt": "2026-13-15T10:30:00Z"
+      }
+    ],
+    "pagination": {
+      "page": 1,
+      "pageSize": 10,
+      "totalItems": 2,
+      "totalPages": 1
+    }
+  },
+  "errors": null,
+  "timestamp": "2026-12-15T10:30:00Z"
+}
+```
+- Response - Không có dữ liệu
+> HTTP 200
+```
+{
+  "success": true,
+  "code": "SUCCESS",
+  "message": "Lấy thông tin thành công",
+  "data": {
+    "items": [],
+    "pagination": {
+      "page": 1,
+      "pageSize": 10,
+      "totalItems": 0,
+      "totalPages": 0
+    }
+  },
+  "errors": null,
+  "timestamp": "2026-12-15T10:30:00Z"
+}
+```
+### 3.5. Xem chi tiết thông tin dây chuyền
+- Request
+```
+</> HTTP
+GET /api/lines/1
+```
+- Response - Thành công
+```
+{
+  "success": true,
+  "code": "SUCCESS",
+  "message": "Lấy thông tin thành công",
+  "data": {
+    "id": 1,
+    "code": "LINE01",
+    "name": "Dây chuyền hàn mạch",
+    "areaId": 1
+    "status": 0,
+    "isDelete": 0,
+    "createdAt": "2026-12-15T10:30:00Z",
+    "updatedAt": null,
+    "workstations": [],
+    "workflow": {},
+    "workflowDetails": []
+  },
+  "errors": null,
+  "timestamp": "2026-12-15T10:30:00Z"
+}
+```
+
+### 3.6. Chuyển trạng thái dây chuyền sang hoạt động
+- Request
+```
+</> HTTP
+PUT /api/lines/1/active
+```
+
+- Response - Thành công
+> HTTP 200
+```
+{
+  "success": true,
+  "code": "SUCCESS",
+  "message": "Cập nhật thành công",
+  "data": {
+    "id": 1,
+    "code": "LINE01",
+    "name": "Dây chuyền sản sản xuất bản mạch LED",
+    "areaId": 1,
+    "status": 1,
+    "isDelete": 0,
+    "createdAt": "2026-12-15T10:30:00Z",
+    "updatedAt": "2026-13-15T10:30:00Z"
+  },
+  "errors": null,
+  "timestamp": "2026-13-15T10:30:00Z"
+}
+```
+
+- Response - Thất bại do chưa cấu hình quy trình làm việc
+> HTTP 409
+```
+{
+  "success": false,
+  "code": "LINES_HAS_NO_WORKFLOWS",
+  "message": "Không thể cho hoạt động dây chuyền chưa có quy trình làm việc"
+  "data": null,
+  "error": [
+    "Không thể cho hoạt động dây chuyền chưa có quy trình làm việc"
+  ],
+  "timestamp": "2026-16-15T10:30:00Z"
+}
+```
+
+### 3.7. Chuyển trạng thái dây chuyền sang bảo trì
+- Request
+```
+</> HTTP
+PUT /api/lines/1/maintenance
+```
+
+- Response - Thành công
+> HTTP 200
+```
+{
+  "success": true,
+  "code": "SUCCESS",
+  "message": "Cập nhật thành công",
+  "data": {
+    "id": 1,
+    "code": "LINE01",
+    "name": "Dây chuyền sản sản xuất bản mạch LED",
+    "areaId": 1,
+    "status": 2,
+    "isDelete": 0,
+    "createdAt": "2026-12-15T10:30:00Z",
+    "updatedAt": "2026-13-15T10:30:00Z"
+  },
+  "errors": null,
+  "timestamp": "2026-13-15T10:30:00Z"
+}
+```
+
+- Response - Thất bại do quy trình làm việc hiện đang ở trạng thái không thể chuyển sang bảo trì
+> HTTP 409
+```
+{
+  "success": false,
+  "code": "LINES_INVALID_STATUS",
+  "message": "Chuyển trạng thái dây chuyền không hợp lệ"
+  "data": null,
+  "error": [
+    "Chuyển trạng thái dây chuyền không hợp lệ"
+  ],
+  "timestamp": "2026-16-15T10:30:00Z"
+}
+```
+
+### 3.8. Chuyển trạng thái dây chuyền sang khoá
+- Request
+```
+</> HTTP
+PUT /api/lines/1/maintenance
+```
+- Response - Thành công
+> HTTP 200
+```
+{
+  "success": true,
+  "code": "SUCCESS",
+  "message": "Cập nhật thành công",
+  "data": {
+    "id": 1,
+    "code": "LINE01",
+    "name": "Dây chuyền sản sản xuất bản mạch LED",
+    "areaId": 1,
+    "status": 3,
+    "isDelete": 0,
+    "createdAt": "2026-12-15T10:30:00Z",
+    "updatedAt": "2026-13-15T10:30:00Z"
+  },
+  "errors": null,
+  "timestamp": "2026-13-15T10:30:00Z"
+}
