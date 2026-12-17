@@ -28,7 +28,7 @@
 - Bối cảnh: bắt lỗi khi trùng tên
 - Lựa chọn: BE cần bắt được lỗi trùng tên trả về từ Db
 - Phướng án bị loại: cho vào thrown lỗi chung chung
-- Lý do gây khó hiểu cho người dùng, không tạo mới được nhưng không biết tại sao lý do đơn giản là trùng mã đã có. Lỗi sql server là 2601. Không trả lỗi http status 400, trả lỗi 409
+- Lý do gây khó hiểu cho người dùng, không tạo mới được nhưng không biết tại sao lý do đơn giản là trùng mã đã có. Lỗi sql server là 2601 khi trùng unique index, 2627 khi trùng PK hoặc unique constraint. Nên bắt cả 2 trường hợp này để trả lỗi rõ ràng đến người dùng. Không trả lỗi http status 400, trả lỗi 409
 
 ## Quyết định 6
 - Bối cảnh: đầu vào đầu ra trạm có quy định bắt buộc là vật phẩm không
