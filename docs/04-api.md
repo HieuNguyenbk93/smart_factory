@@ -29,6 +29,7 @@
 | ..._NOT_FOUND | Không tìm thấy resource | 404 |
 | ..._CODE_EXISTS | Mã đã tồn tại | 409 |
 | ..._HAS_DEPENDENCIES | Resource đang có dữ liệu liên quan không thể xóa | 409 |
+| ..._PRECONDITION_FAILED | Dữ liệu trước khi sửa đã được chỉnh sửa | 412 |
 
 3. Nhóm lỗi hệ thống
 | Business Code | Ý nghĩa | HTTP Status |
@@ -89,13 +90,13 @@
 | STT | Mô tả | Route | Method | Actor được gọi | FR/BR liên quan | Mã thành công | Mã thất bại |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Tạo mới dây chuyền | /api/areas/{areaId}/lines | POST | Admin, Quản lý nhà máy, Quản lý xưởng | FR3, BR2 | CREATED | LINE_CODE_EXISTS, LINE_FORBIDDEN, AREA_NOT_FOUND, AREA_FORBIDDEN |
-| 2 | Sửa nhà dây chuyền | /api/lines/{lineId} | PATCH | Admin, Quản lý nhà máy, Quản lý xưởng | FR3, BR2, BR7 | UPDATED | LINE_CODE_EXISTS, LINE_NOT_FOUND, LINE_FORBIDDEN |
-| 3 | Xóa nhà dây chuyền | /api/lines/{lineId} | DELETE | Admin, Quản lý nhà máy, Quản lý xưởng | FR3, BR2, BR9 | DELETED |LINE_NOT_FOUND, LINE_HAS_DEPENDENCIES, LINE_FORBIDDEN |
+| 2 | Sửa dây chuyền | /api/lines/{lineId} | PATCH | Admin, Quản lý nhà máy, Quản lý xưởng | FR3, BR2, BR7 | UPDATED | LINE_CODE_EXISTS, LINE_NOT_FOUND, LINE_FORBIDDEN, LINE_PRECONDITION_FAILED |
+| 3 | Xóa dây chuyền | /api/lines/{lineId} | DELETE | Admin, Quản lý nhà máy, Quản lý xưởng | FR3, BR2, BR9 | DELETED |LINE_NOT_FOUND, LINE_HAS_DEPENDENCIES, LINE_FORBIDDEN |
 | 4 | Xem danh sách dây chuyền | /api/lines?areaId=1&pageIndex=1&pageSize=10&keyword=word | GET | Admin, Quản lý nhà máy, Quản lý xưởng | FR3, FR8, BR2 | SUCCESS | AREA_NOT_FOUND, AREA_FORBIDDEN |
 | 5 | Xem chi tiết thông tin dây chuyền | /api/lines/{lineId} | GET | Admin, Quản lý nhà máy, Quản lý xưởng | FR3, BR2 | SUCCESS | LINE_NOT_FOUND, LINE_FORBIDDEN |
-| 6 | Chuyển trạng thái dây chuyền sang hoạt động | /api/lines/{lineId}/active | PATCH | Admin, Quản lý nhà máy, Quản lý xưởng | | UPDATED | LINE_NOT_FOUND, LINE_FORBIDDEN, LINES_INVALID_STATUS, LINES_HAS_NO_WORKFLOWS |
-| 7 | Chuyển trạng thái dây chuyền sang bảo trì | /api/lines/{lineId}/maintenance | PATCH | Admin, Quản lý nhà máy, Quản lý xưởng | | UPDATED | LINE_NOT_FOUND, LINE_FORBIDDEN, LINES_INVALID_STATUS, LINES_HAS_NO_WORKFLOWS |
-| 8 | Chuyển trạng thái dây chuyền sang khoá | /api/lines/{lineId}/disabled | PATCH | Admin, Quản lý nhà máy, Quản lý xưởng | | UPDATED | LINE_NOT_FOUND, LINE_FORBIDDEN, LINES_INVALID_STATUS, LINES_HAS_NO_WORKFLOWS |
+| 6 | Chuyển trạng thái dây chuyền sang hoạt động | /api/lines/{lineId}/active | PATCH | Admin, Quản lý nhà máy, Quản lý xưởng | | UPDATED | LINE_NOT_FOUND, LINE_FORBIDDEN, LINES_INVALID_STATUS, LINES_HAS_NO_WORKFLOWS, LINE_PRECONDITION_FAILED |
+| 7 | Chuyển trạng thái dây chuyền sang bảo trì | /api/lines/{lineId}/maintenance | PATCH | Admin, Quản lý nhà máy, Quản lý xưởng | | UPDATED | LINE_NOT_FOUND, LINE_FORBIDDEN, LINES_INVALID_STATUS, LINES_HAS_NO_WORKFLOWS, LINE_PRECONDITION_FAILED |
+| 8 | Chuyển trạng thái dây chuyền sang khoá | /api/lines/{lineId}/disabled | PATCH | Admin, Quản lý nhà máy, Quản lý xưởng | | UPDATED | LINE_NOT_FOUND, LINE_FORBIDDEN, LINES_INVALID_STATUS, LINES_HAS_NO_WORKFLOWS, LINE_PRECONDITION_FAILED |
 
 - Nhóm lỗi dữ liệu
 
@@ -232,6 +233,7 @@ Content-Type: application/json
 ```
 </> HTTP
 PATCH /api/lines/3
+If-Match: "AAAAAAAAB9E="
 Content-Type: application/json
 ```
 ```
@@ -242,6 +244,7 @@ Content-Type: application/json
 ```
 - Response thành công   
 > HTTP 200
+> ETag: "AAAAAAAAB9I="
 ```
 {
   "success": true,
@@ -273,6 +276,21 @@ Content-Type: application/json
     "Line not found"
   ],
   "timestamp": "2026-12-15T10:30:00Z"
+}
+```
+
+- Response - Thất bại do dữ liệu đã được người khác chỉnh sửa
+> HTTP 412
+```
+{
+  "success": false,
+  "code": "LINE_PRECONDITION_FAILED",
+  "message": "Line has been modified by another user",
+  "data": null,
+  "errors": [
+    "Line has been modified by another user"
+  ],
+  "timestamp": "2026-12-17T10:30:00Z"
 }
 ```
 
@@ -389,6 +407,7 @@ GET /api/lines/1
 
 - Response - Thành công
 > HTTP 200
+> ETag: "AAAAAAAAB9E="
 ```
 {
   "success": true,
@@ -416,10 +435,12 @@ GET /api/lines/1
 ```
 </> HTTP
 PATCH /api/lines/1/active
+If-Match: "AAAAAAAAB9E="
 ```
 
 - Response - Thành công
 > HTTP 200
+> ETag: "AAAAAAAAB9I="
 ```
 {
   "success": true,
@@ -454,15 +475,32 @@ PATCH /api/lines/1/active
 }
 ```
 
+- Response - Thất bại do dữ liệu đã được người khác chỉnh sửa
+> HTTP 412
+```
+{
+  "success": false,
+  "code": "LINE_PRECONDITION_FAILED",
+  "message": "Line has been modified by another user",
+  "data": null,
+  "errors": [
+    "Line has been modified by another user"
+  ],
+  "timestamp": "2026-12-17T10:30:00Z"
+}
+```
+
 ### 3.7. Chuyển trạng thái dây chuyền sang bảo trì
 - Request
 ```
 </> HTTP
 PATCH /api/lines/1/maintenance
+If-Match: "AAAAAAAAB9E="
 ```
 
 - Response - Thành công
 > HTTP 200
+> ETag: "AAAAAAAAB9I="
 ```
 {
   "success": true,
@@ -497,14 +535,31 @@ PATCH /api/lines/1/maintenance
 }
 ```
 
+- Response - Thất bại do dữ liệu đã được người khác chỉnh sửa
+> HTTP 412
+```
+{
+  "success": false,
+  "code": "LINE_PRECONDITION_FAILED",
+  "message": "Line has been modified by another user",
+  "data": null,
+  "errors": [
+    "Line has been modified by another user"
+  ],
+  "timestamp": "2026-12-17T10:30:00Z"
+}
+```
+
 ### 3.8. Chuyển trạng thái dây chuyền sang khoá
 - Request
 ```
 </> HTTP
 PATCH /api/lines/1/disabled
+If-Match: "AAAAAAAAB9E="
 ```
 - Response - Thành công
 > HTTP 200
+> ETag: "AAAAAAAAB9I="
 ```
 {
   "success": true,
@@ -534,6 +589,21 @@ PATCH /api/lines/1/disabled
   "data": null,
   "errors": [
     "Invalid line status transition"
+  ],
+  "timestamp": "2026-12-17T10:30:00Z"
+}
+```
+
+- Response - Thất bại do dữ liệu đã được người khác chỉnh sửa
+> HTTP 412
+```
+{
+  "success": false,
+  "code": "LINE_PRECONDITION_FAILED",
+  "message": "Line has been modified by another user",
+  "data": null,
+  "errors": [
+    "Line has been modified by another user"
   ],
   "timestamp": "2026-12-17T10:30:00Z"
 }

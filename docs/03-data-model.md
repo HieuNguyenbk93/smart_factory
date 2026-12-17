@@ -28,6 +28,7 @@
 - Name: nvarchar(100), NOT NULL
 - AreaId: int, Foreign key (Areas-Id), NOT NULL
 - Status: tinyint, NOT NULL (0,1,2,3: Khởi tạo, sử dụng, bảo trì, khóa)
+- RowVersion: rowversion, NOT NULL
 - IsDelete: bit, NOT NULL
 - CreatedBy: int, NOT NULL
 - CreatedAt: datetime2, NOT NULL
@@ -133,6 +134,7 @@ erDiagram
     nvarchar(100) Name
     int AreaId FK
     tinyint Status
+    rowversion RowVersion
     bit IsDelete
     int CreatedBy
     datetime2 CreatedAt

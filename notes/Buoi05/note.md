@@ -18,3 +18,4 @@ Dữ liệu dây chuyền L1 bị thay đổi theo cả 2 cập nhật của 2 n
 > Chọn 412 hay 409: 412 đúng nghĩa khi dùng If-Match, vì điều kiện trong header không thỏa. Nếu đặt version trong body thì dùng 409.
 
 5. Hai người cùng thêm chi tiết quy trình với OrderInLine = 3 vào cùng một quy trình, gần như cùng lúc. Bên nào nhận lỗi, mã HTTP gì, cơ chế nào bắt được lỗi? RowVersion có giúp gì trong trường hợp này không, và vì sao?
+Bên nhận lỗi sẽ là bên có request đến sau. Sau khi db đã thực hiện thêm chi tiết quy trình với OrderInLine = 3 vào db trước. Mã nhận là 409, filter unique của db bảo vệ việc này. Trong trường hợp này RowVersion không giúp gì cả vì đây là request POST, rowversion có tác dụng trong request PATCH
