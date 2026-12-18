@@ -28,7 +28,7 @@
 - Bối cảnh: bắt lỗi khi trùng tên
 - Lựa chọn: BE cần bắt được lỗi trùng tên trả về từ Db
 - Phướng án bị loại: cho vào thrown lỗi chung chung
-- Lý do gây khó hiểu cho người dùng, không tạo mới được nhưng không biết tại sao lý do đơn giản là trùng mã đã có. Lỗi sql server là 2601. Không trả lỗi http status 400, trả lỗi 409
+- Lý do gây khó hiểu cho người dùng, không tạo mới được nhưng không biết tại sao lý do đơn giản là trùng mã đã có. Lỗi sql server là 2601 khi trùng unique index, 2627 khi trùng PK hoặc unique constraint. Nên bắt cả 2 trường hợp này để trả lỗi rõ ràng đến người dùng. Không trả lỗi http status 400, trả lỗi 409
 
 ## Quyết định 6
 - Bối cảnh: đầu vào đầu ra trạm có quy định bắt buộc là vật phẩm không
@@ -53,3 +53,15 @@
 - Lựa chọn: không có chi tiết quy trình trùng thứ tự
 - Phương án bị loại: cho phép quy trình chi tiết cùng thứ tự trong 1 quy trình
 - Lý do: trên dây chuyền mọi trạm đều phải đặt theo thứ tự. Việc cùng thứ tự sẽ không phân biệt được công việc làm trước làm sau. Chặn không được trùng bằng cách dùng unique index của WorkflowId và OrderInLine ở db. BE cũng cần bắt được lỗi này để không báo lỗi chung chung giống với lỗi trùng mã khi có race condition
+
+## Quyết định 10
+- Bối cảnh: có cho xóa hoặc khóa quy trình khi dây chuyền đang hoạt động không
+- Lựa chọn: không cho
+- Phương án bị loại: có cho phép xóa
+- Lý do: không cho phép xóa để để bảo dây chuyền đang hoạt động luôn phải có quy trình. Code cần đảm bảo việc này. Đảm bảo khi dây chuyền hoạt động thì chỉ có 1 quy trình đang hoạt động. Vậy khi muốn thay đổi quy trình cho dây chuyền, cần chuyển dây truyền về trạng thái bảo dưỡng rồi mới thiết lập quy trình.
+
+## Quyết định 11
+- Bối cảnh: 2 người cùng cập nhật thông tin dây chuyền, 1 người chuyển trạng thái, 1 người đổi tên
+- Lựa chọn: chặn không cho cập nhật sau được thực hiện
+- Phương án bị loại: cho cập nhật đồng thời cả 2
+- Lý do: việc cập nhật phải chắc chắn trạng thái của dữ liệu hiện tại, nếu dữ liệu đã thay đổi cần cảnh báo đến người dùng để người dùng ra quyết định và chịu trách nhiệm với hành động của mình. Cơ chế bảo vệ là sử dụng optimistic concurrency thêm cột RowVersion vào các bảng dây chuyền do dây chuyền có nhiều actor được sửa, và việc sửa dây chuyền ảnh hưởng lớn đến hoạt động. Các resource xưởng, nhà máy sẽ ít có biến đổi, ít người sửa nên không cần sử dụng RowVersion. Việc sửa quy trình thì chỉ làm khi dây chuyền đang khởi tạo và bảo trì nên không cần bắt ngặt ở nhiều người cùng cập nhật. Bản thân nghiệp vụ nhà máy cũng ít khi có cập nhật đồng thời, thường là phải chuẩn bị đầy đủ quy trình rồi mới bắt đầu sản xuất, khi sửa thì dừng sản xuất
