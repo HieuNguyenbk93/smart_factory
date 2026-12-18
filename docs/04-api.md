@@ -17,19 +17,19 @@
 1. Nhóm lỗi Request / Validation
 | Business Code | Ý nghĩa | HTTP Status |
 | --- | --- | --- |
-| INVALID_REQUEST | Request không hợp lệ | 200 |
-| VALIDATION_ERROR | Dữ liệu không vượt qua validation | 200 |
-| MISSING_REQUIRED_FIELD | Thiếu trường bắt buộc | 200 |
-| INVALID_FIELD_FORMAT | Sai định dạng trường dữ liệu | 200 |
+| INVALID_REQUEST | Request không hợp lệ | 400 |
+| VALIDATION_ERROR | Dữ liệu không vượt qua validation | 400 |
+| MISSING_REQUIRED_FIELD | Thiếu trường bắt buộc | 400 |
+| INVALID_FIELD_FORMAT | Sai định dạng trường dữ liệu | 400 |
 
 2. Nhóm lỗi dữ liệu
 | Business Code | Ý nghĩa | HTTP Status |
 | --- | --- | --- |
-| ..._FORBIDDEN | Nằm ngoài phạm vi dữ liệu được truy cập | 200 |
-| ..._NOT_FOUND | Không tìm thấy resource | 200 |
-| ..._CODE_EXISTS | Mã đã tồn tại | 200 |
-| ..._HAS_DEPENDENCIES | Resource đang có dữ liệu liên quan không thể xóa | 200 |
-| ..._PRECONDITION_FAILED | Dữ liệu trước khi sửa đã được chỉnh sửa | 200 |
+| ..._FORBIDDEN | Nằm ngoài phạm vi dữ liệu được truy cập | 403 |
+| ..._NOT_FOUND | Không tìm thấy resource | 404 |
+| ..._CODE_EXISTS | Mã đã tồn tại | 409 |
+| ..._HAS_DEPENDENCIES | Resource đang có dữ liệu liên quan không thể xóa | 409 |
+| ..._PRECONDITION_FAILED | Dữ liệu trước khi sửa đã được chỉnh sửa | 412 |
 
 3. Nhóm lỗi hệ thống
 | Business Code | Ý nghĩa | HTTP Status |
@@ -58,7 +58,11 @@
 | errors | array/null | Chi tiết lỗi, 1 mã lỗi có thể chứa nhiều lỗi khác nhau |
 | timestamp | datetime | Thời gian phản hồi giờ UTC chuẩn |
 
-Tôi không sử dụng Problem Details vì 1 vài trường như type, instance tôi thấy không cần thiết trong bài toán này. Tôi không muốn FE phải xử lý lỗi nghiệp vụ ở try catch. Mọi lỗi nghiệp vụ cần được BE xử lý và trả ra FE. Khối FE chỉ xử lý catch trong trường hợp khối try của chính nó có lỗi. Trường success cho biết API thành công hay lỗi, bổ sung nghĩa cho HTTP status vì tôi đã quyết định chỉ cần xử lý được ở BE thì đều trả 200, chi tiết lỗi cần đọc mã bên trong, để tránh trình duyệt báo lỗi ở console.
+Tôi không sử dụng Problem Details vì 1 vài trường như type, instance tôi thấy không cần thiết trong bài toán này. Mọi response, kể cả lỗi, đều dùng chung envelope ở trên, đồng thời HTTP status phản ánh đúng loại kết quả (xem bảng mục 1.1, 1.2). Chi tiết ở Quyết định 12.
+
+- BE: lỗi nghiệp vụ được throw dưới dạng `BusinessException(code, status, message)`. Exception handler toàn cục bắt lại, đặt HTTP status tương ứng và trả envelope `success = false`. Lỗi validation của model binding được cấu hình qua `InvalidModelStateResponseFactory` để trả envelope với status 400. Lỗi không lường trước trả 500 với `code = INTERNAL_SERVER_ERROR`, không lộ chi tiết lỗi ra ngoài.
+- FE: không cần try catch cho lỗi nghiệp vụ. HTTP client cấu hình một interceptor dùng chung, không throw theo HTTP status, chuẩn hóa mọi kết quả (kể cả response không phải envelope như lỗi gateway, mất mạng) về envelope. Màn hình chỉ cần kiểm tra `success` và hiển thị thông báo theo `code`.
+- Trường `success` giúp FE phân biệt nhanh kết quả mà không cần đọc HTTP status; HTTP status giúp hạ tầng (log, giám sát, cache, proxy) hiểu đúng kết quả mà không cần đọc body.
 
 ### 1.4. Cấu trúc api
 - Sử dụng route lồng cho api thêm do nó thể hiện được quan hệ cha - con chặt chẽ
@@ -105,8 +109,8 @@ Tôi không sử dụng Problem Details vì 1 vài trường như type, instance
 
 | Business Code | Ý nghĩa | HTTP Status |
 | --- | --- | --- |
-| LINES_INVALID_STATUS | Dây chuyền ở trạng thái không hợp lệ để chuyển trạng thái | 200 |
-| LINES_HAS_NO_WORKFLOWS | Dây chuyền chưa thiết lập quy trình để hoạt động | 200 |
+| LINES_INVALID_STATUS | Dây chuyền ở trạng thái không hợp lệ để chuyển trạng thái | 409 |
+| LINES_HAS_NO_WORKFLOWS | Dây chuyền chưa thiết lập quy trình để hoạt động | 409 |
 
 ### Trạm - Workstations
 
@@ -156,11 +160,17 @@ Tôi không sử dụng Problem Details vì 1 vài trường như type, instance
 
 | STT | Mô tả | Route | Method | Actor được gọi | FR/BR liên quan | Mã thành công | Mã thất bại |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Tạo mới chi tiết quy trình | /api/workflows/{workflowId}/workflowDetails | POST | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | FR11, BR10 | CREATED | WORKFLOW_FORBIDDEN, WORKFLOW_NOT_FOUND |
-| 2 | Sửa chi tiết quy trình cho LINE đang soạn thảo | /api/workflowDetails/{workflowDetailId} | PATCH | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | FR11 | UPDATED | WORKFLOW_INVALID_STATUS, WORKFLOW_FORBIDDEN, WORKFLOW_NOT_FOUND |
+| 1 | Tạo mới chi tiết quy trình | /api/workflows/{workflowId}/workflowDetails | POST | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | FR11, BR10 | CREATED | WORKFLOW_FORBIDDEN, WORKFLOW_NOT_FOUND, WORKFLOWDETAILS_ORDER_EXISTS |
+| 2 | Sửa chi tiết quy trình cho LINE đang soạn thảo | /api/workflowDetails/{workflowDetailId} | PATCH | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | FR11 | UPDATED | WORKFLOW_INVALID_STATUS, WORKFLOW_FORBIDDEN, WORKFLOW_NOT_FOUND, WORKFLOWDETAILS_ORDER_EXISTS |
 | 3 | Xóa chi tiết quy trình cho LINE đang soạn thảo | /api/workflowDetails/{workflowDetailId} | DELETE | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | FR11 | DELETED | WORKFLOW_INVALID_STATUS, WORKFLOW_FORBIDDEN, WORKFLOWDETAILS_NOT_FOUND |
 | 4 | Xem danh sách chi tiết quy trình | /api/workflowDetails?workflowId=1&pageIndex=1&pageSize=10&keyword=word | GET | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | FR11 | SUCCESS | WORKFLOW_NOT_FOUND, WORKFLOW_FORBIDDEN |
 | 5 | Xem chi tiết thông tin chi tiết quy trình | /api/workflowDetails/{workflowDetailId} | GET | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | FR11 | SUCCESS | WORKFLOWDETAILS_NOT_FOUND |
+
+- Nhóm lỗi dữ liệu
+
+| Business Code | Ý nghĩa | HTTP Status |
+| --- | --- | --- |
+| WORKFLOWDETAILS_ORDER_EXISTS | Thứ tự (OrderInLine) đã tồn tại trong quy trình. BE bắt lỗi trùng unique index (WorkflowId, OrderInLine) từ DB (SQL Server 2601/2627) để trả mã này, kể cả khi 2 request đến gần như cùng lúc | 409 |
 
 ## 3. Mẫu chi tiết cho Dây chuyền
 
@@ -203,7 +213,7 @@ Content-Type: application/json
 ```
 
 - Response - Mã dây chuyền đã tồn tại
-> HTTP 200
+> HTTP 409
 ```
 {
   "success": false,
@@ -218,7 +228,7 @@ Content-Type: application/json
 ```
 
 - Response - Xưởng không tồn tại
-> HTTP 200
+> HTTP 404
 ```
 {
   "success": false,
@@ -269,7 +279,7 @@ Content-Type: application/json
 ```
 
 - Response - Dây chuyền không tồn tại
-> HTTP 200
+> HTTP 404
 ```
 {
   "success": false,
@@ -284,7 +294,7 @@ Content-Type: application/json
 ```
 
 - Response - Thất bại do dữ liệu đã được người khác chỉnh sửa
-> HTTP 200
+> HTTP 412
 ```
 {
   "success": false,
@@ -321,7 +331,7 @@ Content-Type: application/json
 ```
 
 - Response - Không thành công do có con đang hoạt động
-> HTTP 200
+> HTTP 409
 ```
 {
   "success": false,
@@ -473,7 +483,7 @@ Content-Type: application/json
 ```
 
 - Response - Thất bại do chưa cấu hình quy trình làm việc
-> HTTP 200
+> HTTP 409
 ```
 {
   "success": false,
@@ -488,7 +498,7 @@ Content-Type: application/json
 ```
 
 - Response - Thất bại do dữ liệu đã được người khác chỉnh sửa
-> HTTP 200
+> HTTP 412
 ```
 {
   "success": false,
@@ -539,7 +549,7 @@ Content-Type: application/json
 ```
 
 - Response - Thất bại do quy trình làm việc hiện đang ở trạng thái không thể chuyển sang bảo trì
-> HTTP 200
+> HTTP 409
 ```
 {
   "success": false,
@@ -554,7 +564,7 @@ Content-Type: application/json
 ```
 
 - Response - Thất bại do dữ liệu đã được người khác chỉnh sửa
-> HTTP 200
+> HTTP 412
 ```
 {
   "success": false,
@@ -604,7 +614,7 @@ Content-Type: application/json
 ```
 
 - Response - Thất bại do quy trình làm việc hiện đang ở trạng thái không thể chuyển sang trạng thái khóa
-> HTTP 200
+> HTTP 409
 ```
 {
   "success": false,
@@ -619,7 +629,7 @@ Content-Type: application/json
 ```
 
 - Response - Thất bại do dữ liệu đã được người khác chỉnh sửa
-> HTTP 200
+> HTTP 412
 ```
 {
   "success": false,
