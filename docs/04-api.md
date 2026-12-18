@@ -17,19 +17,19 @@
 1. Nhóm lỗi Request / Validation
 | Business Code | Ý nghĩa | HTTP Status |
 | --- | --- | --- |
-| INVALID_REQUEST | Request không hợp lệ | 400 |
-| VALIDATION_ERROR | Dữ liệu không vượt qua validation | 400 |
-| MISSING_REQUIRED_FIELD | Thiếu trường bắt buộc | 400 |
-| INVALID_FIELD_FORMAT | Sai định dạng trường dữ liệu | 400 |
+| INVALID_REQUEST | Request không hợp lệ | 200 |
+| VALIDATION_ERROR | Dữ liệu không vượt qua validation | 200 |
+| MISSING_REQUIRED_FIELD | Thiếu trường bắt buộc | 200 |
+| INVALID_FIELD_FORMAT | Sai định dạng trường dữ liệu | 200 |
 
 2. Nhóm lỗi dữ liệu
 | Business Code | Ý nghĩa | HTTP Status |
 | --- | --- | --- |
-| ..._FORBIDDEN | Nằm ngoài phạm vi dữ liệu được truy cập | 403 |
-| ..._NOT_FOUND | Không tìm thấy resource | 404 |
-| ..._CODE_EXISTS | Mã đã tồn tại | 409 |
-| ..._HAS_DEPENDENCIES | Resource đang có dữ liệu liên quan không thể xóa | 409 |
-| ..._PRECONDITION_FAILED | Dữ liệu trước khi sửa đã được chỉnh sửa | 412 |
+| ..._FORBIDDEN | Nằm ngoài phạm vi dữ liệu được truy cập | 200 |
+| ..._NOT_FOUND | Không tìm thấy resource | 200 |
+| ..._CODE_EXISTS | Mã đã tồn tại | 200 |
+| ..._HAS_DEPENDENCIES | Resource đang có dữ liệu liên quan không thể xóa | 200 |
+| ..._PRECONDITION_FAILED | Dữ liệu trước khi sửa đã được chỉnh sửa | 200 |
 
 3. Nhóm lỗi hệ thống
 | Business Code | Ý nghĩa | HTTP Status |
@@ -58,12 +58,13 @@
 | errors | array/null | Chi tiết lỗi, 1 mã lỗi có thể chứa nhiều lỗi khác nhau |
 | timestamp | datetime | Thời gian phản hồi giờ UTC chuẩn |
 
-Tôi không sử dụng Problem Details vì cấu trúc trên đã có đủ để người sử dụng API hiểu kết quả của API và có cả trường hợp có nhiều lỗi khi gặp. Cấu trúc chuẩn của Problem Details không giải quyết được trường hợp nhiều lỗi và 1 vài trường như type, instance tôi thấy không cần thiết trong bài toán này. Trường success cho biết API thành công hay lỗi, để có thể phân biệt nhanh kết quả API đó mà chưa cần đi chi tiết vào lỗi.
+Tôi không sử dụng Problem Details vì 1 vài trường như type, instance tôi thấy không cần thiết trong bài toán này. Tôi không muốn FE phải xử lý lỗi nghiệp vụ ở try catch. Mọi lỗi nghiệp vụ cần được BE xử lý và trả ra FE. Khối FE chỉ xử lý catch trong trường hợp khối try của chính nó có lỗi. Trường success cho biết API thành công hay lỗi, bổ sung nghĩa cho HTTP status vì tôi đã quyết định chỉ cần xử lý được ở BE thì đều trả 200, chi tiết lỗi cần đọc mã bên trong, để tránh trình duyệt báo lỗi ở console.
 
 ### 1.4. Cấu trúc api
 - Sử dụng route lồng cho api thêm do nó thể hiện được quan hệ cha - con chặt chẽ
 - Sử dụng route phẳng cho sửa, xóa dữ liệu thể hiện tác động đến đúng dữ liệu đang cần sửa, xóa và do có Id của đối tượng rồi thì cũng sẽ tìm được Id cha không giống như thêm mới
 - Sử dụng route phẳng cho api xem danh sách để dễ dàng kết hợp các điều kiện trong query mà không cần có 1 api mới
+- Kiểm soát sửa đồng thời bằng trường `rowVersion`: BE trả `rowVersion` trong `data` của các API xem, tạo, sửa; FE gửi lại `rowVersion` trong body của các API sửa và chuyển trạng thái. Nếu `rowVersion` không khớp với dữ liệu hiện tại, BE trả mã `..._PRECONDITION_FAILED`, FE cần tải lại dữ liệu mới nhất
 
 ## 2. Resource
 
@@ -104,8 +105,8 @@ Tôi không sử dụng Problem Details vì cấu trúc trên đã có đủ đ�
 
 | Business Code | Ý nghĩa | HTTP Status |
 | --- | --- | --- |
-| LINES_INVALID_STATUS | Dây chuyền ở trạng thái không hợp lệ để chuyển trạng thái | 409 |
-| LINES_HAS_NO_WORKFLOWS | Dây chuyền chưa thiết lập quy trình để hoạt động | 409 |
+| LINES_INVALID_STATUS | Dây chuyền ở trạng thái không hợp lệ để chuyển trạng thái | 200 |
+| LINES_HAS_NO_WORKFLOWS | Dây chuyền chưa thiết lập quy trình để hoạt động | 200 |
 
 ### Trạm - Workstations
 
@@ -193,7 +194,8 @@ Content-Type: application/json
     "areaId": 1,
     "status": 0,
     "createdAt": "2026-12-15T10:30:00Z",
-    "updatedAt": null
+    "updatedAt": null,
+    "rowVersion": "AAAAAAAAB9E="
   },
   "errors": null,
   "timestamp": "2026-12-15T10:30:00Z"
@@ -201,7 +203,7 @@ Content-Type: application/json
 ```
 
 - Response - Mã dây chuyền đã tồn tại
-> HTTP 409
+> HTTP 200
 ```
 {
   "success": false,
@@ -216,7 +218,7 @@ Content-Type: application/json
 ```
 
 - Response - Xưởng không tồn tại
-> HTTP 404
+> HTTP 200
 ```
 {
   "success": false,
@@ -235,18 +237,17 @@ Content-Type: application/json
 ```
 </> HTTP
 PATCH /api/lines/3
-If-Match: "AAAAAAAAB9E="
 Content-Type: application/json
 ```
 ```
 </> JSON
 {
-  "name": "Dây chuyền sản sản xuất bản mạch LED"
+  "name": "Dây chuyền sản sản xuất bản mạch LED",
+  "rowVersion": "AAAAAAAAB9E="
 }
 ```
 - Response thành công   
 > HTTP 200
-> ETag: "AAAAAAAAB9I="
 ```
 {
   "success": true,
@@ -259,7 +260,8 @@ Content-Type: application/json
     "areaId": 1,
     "status": 0,
     "createdAt": "2026-12-15T10:30:00Z",
-    "updatedAt": "2026-12-16T10:30:00Z"
+    "updatedAt": "2026-12-16T10:30:00Z",
+    "rowVersion": "AAAAAAAAB9I="
   },
   "errors": null,
   "timestamp": "2026-12-16T10:30:00Z"
@@ -267,7 +269,7 @@ Content-Type: application/json
 ```
 
 - Response - Dây chuyền không tồn tại
-> HTTP 404
+> HTTP 200
 ```
 {
   "success": false,
@@ -282,7 +284,7 @@ Content-Type: application/json
 ```
 
 - Response - Thất bại do dữ liệu đã được người khác chỉnh sửa
-> HTTP 412
+> HTTP 200
 ```
 {
   "success": false,
@@ -319,7 +321,7 @@ Content-Type: application/json
 ```
 
 - Response - Không thành công do có con đang hoạt động
-> HTTP 409
+> HTTP 200
 ```
 {
   "success": false,
@@ -355,7 +357,8 @@ GET /api/lines?areaId=1&pageIndex=1&pageSize=10&keyword=LINE
         "areaId": 1,
         "status": 0,
         "createdAt": "2026-12-15T10:30:00Z",
-        "updatedAt": null
+        "updatedAt": null,
+        "rowVersion": "AAAAAAAAB9E="
       },
       {
         "id": 2,
@@ -364,7 +367,8 @@ GET /api/lines?areaId=1&pageIndex=1&pageSize=10&keyword=LINE
         "areaId": 1,
         "status": 1,
         "createdAt": "2026-12-15T10:30:00Z",
-        "updatedAt": "2026-12-16T10:30:00Z"
+        "updatedAt": "2026-12-16T10:30:00Z",
+        "rowVersion": "AAAAAAAAB9F="
       }
     ],
     "pagination": {
@@ -409,7 +413,6 @@ GET /api/lines/1
 
 - Response - Thành công
 > HTTP 200
-> ETag: "AAAAAAAAB9E="
 ```
 {
   "success": true,
@@ -423,6 +426,7 @@ GET /api/lines/1
     "status": 0,
     "createdAt": "2026-12-15T10:30:00Z",
     "updatedAt": null,
+    "rowVersion": "AAAAAAAAB9E=",
     "workstations": [],
     "workflow": {},
     "workflowDetails": []
@@ -437,12 +441,17 @@ GET /api/lines/1
 ```
 </> HTTP
 PATCH /api/lines/1/active
-If-Match: "AAAAAAAAB9E="
+Content-Type: application/json
+```
+```
+</> JSON
+{
+  "rowVersion": "AAAAAAAAB9E="
+}
 ```
 
 - Response - Thành công
 > HTTP 200
-> ETag: "AAAAAAAAB9I="
 ```
 {
   "success": true,
@@ -455,7 +464,8 @@ If-Match: "AAAAAAAAB9E="
     "areaId": 1,
     "status": 1,
     "createdAt": "2026-12-15T10:30:00Z",
-    "updatedAt": "2026-12-16T10:30:00Z"
+    "updatedAt": "2026-12-16T10:30:00Z",
+    "rowVersion": "AAAAAAAAB9I="
   },
   "errors": null,
   "timestamp": "2026-12-16T10:30:00Z"
@@ -463,7 +473,7 @@ If-Match: "AAAAAAAAB9E="
 ```
 
 - Response - Thất bại do chưa cấu hình quy trình làm việc
-> HTTP 409
+> HTTP 200
 ```
 {
   "success": false,
@@ -478,7 +488,7 @@ If-Match: "AAAAAAAAB9E="
 ```
 
 - Response - Thất bại do dữ liệu đã được người khác chỉnh sửa
-> HTTP 412
+> HTTP 200
 ```
 {
   "success": false,
@@ -497,12 +507,17 @@ If-Match: "AAAAAAAAB9E="
 ```
 </> HTTP
 PATCH /api/lines/1/maintenance
-If-Match: "AAAAAAAAB9E="
+Content-Type: application/json
+```
+```
+</> JSON
+{
+  "rowVersion": "AAAAAAAAB9E="
+}
 ```
 
 - Response - Thành công
 > HTTP 200
-> ETag: "AAAAAAAAB9I="
 ```
 {
   "success": true,
@@ -515,7 +530,8 @@ If-Match: "AAAAAAAAB9E="
     "areaId": 1,
     "status": 2,
     "createdAt": "2026-12-15T10:30:00Z",
-    "updatedAt": "2026-12-16T10:30:00Z"
+    "updatedAt": "2026-12-16T10:30:00Z",
+    "rowVersion": "AAAAAAAAB9I="
   },
   "errors": null,
   "timestamp": "2026-12-16T10:30:00Z"
@@ -523,7 +539,7 @@ If-Match: "AAAAAAAAB9E="
 ```
 
 - Response - Thất bại do quy trình làm việc hiện đang ở trạng thái không thể chuyển sang bảo trì
-> HTTP 409
+> HTTP 200
 ```
 {
   "success": false,
@@ -538,7 +554,7 @@ If-Match: "AAAAAAAAB9E="
 ```
 
 - Response - Thất bại do dữ liệu đã được người khác chỉnh sửa
-> HTTP 412
+> HTTP 200
 ```
 {
   "success": false,
@@ -557,11 +573,16 @@ If-Match: "AAAAAAAAB9E="
 ```
 </> HTTP
 PATCH /api/lines/1/disabled
-If-Match: "AAAAAAAAB9E="
+Content-Type: application/json
+```
+```
+</> JSON
+{
+  "rowVersion": "AAAAAAAAB9E="
+}
 ```
 - Response - Thành công
 > HTTP 200
-> ETag: "AAAAAAAAB9I="
 ```
 {
   "success": true,
@@ -574,7 +595,8 @@ If-Match: "AAAAAAAAB9E="
     "areaId": 1,
     "status": 3,
     "createdAt": "2026-12-15T10:30:00Z",
-    "updatedAt": "2026-12-16T10:30:00Z"
+    "updatedAt": "2026-12-16T10:30:00Z",
+    "rowVersion": "AAAAAAAAB9I="
   },
   "errors": null,
   "timestamp": "2026-12-16T10:30:00Z"
@@ -582,7 +604,7 @@ If-Match: "AAAAAAAAB9E="
 ```
 
 - Response - Thất bại do quy trình làm việc hiện đang ở trạng thái không thể chuyển sang trạng thái khóa
-> HTTP 409
+> HTTP 200
 ```
 {
   "success": false,
@@ -597,7 +619,7 @@ If-Match: "AAAAAAAAB9E="
 ```
 
 - Response - Thất bại do dữ liệu đã được người khác chỉnh sửa
-> HTTP 412
+> HTTP 200
 ```
 {
   "success": false,

@@ -11,11 +11,9 @@ Trả 404. Trong trường hợp trả 403 người dùng biết là Id dây chu
 Dữ liệu dây chuyền L1 bị thay đổi theo cả 2 cập nhật của 2 người. API cần có cơ chế so sánh dữ liệu ở thời điểm trước cập nhật và dữ liệu chuẩn bị cập nhật, để đưa cảnh báo cho người thứ hai biết là dữ liệu người này đang sửa đã có thay đổi cần làm mới để lấy dữ liệu mới. Server cần trả mã 412 Precondition Failed hoặc 409 cho người thứ 2.
 > Cơ chế phát hiện: dùng optimistic concurrency.
 > 1. Thêm cột RowVersion NOT NULL vào Lines
-> 2. GET trả về header ETag: "<rowversion>" tương ứng
-> 3. PATCH gửi lại giá trị đó trong If-Match: "<rowversion>".
-> 4. Server chạy UPDATE với điều kiện Id=@id AND RowVersion=@v. Nếu không có dòng tương ứng với điều kiện để update, nghĩa là đã có người sửa trước, thì trả 412 Precondition Failed.
-> 
-> Chọn 412 hay 409: 412 đúng nghĩa khi dùng If-Match, vì điều kiện trong header không thỏa mãn. Nếu đặt version trong body thì dùng 409.
+> 2. Request GET để kiểm tra trước khi update thì trả về "<rowversion>" tương ứng
+> 3. Request PATCH để cập nhật thì gửi lại giá trị thay đổi kèm cả "<rowversion>".
+> 4. Server chạy UPDATE với điều kiện Id=@id AND RowVersion=@v. Nếu không có dòng tương ứng với điều kiện để update, nghĩa là đã có người sửa trước, cần xử lý trong try catch luôn không được để thrown lỗi 412 cho FE. BE xử lý trả ra mã lỗi tương ứng và HTTP code 200
 
 5. Hai người cùng thêm chi tiết quy trình với OrderInLine = 3 vào cùng một quy trình, gần như cùng lúc. Bên nào nhận lỗi, mã HTTP gì, cơ chế nào bắt được lỗi? RowVersion có giúp gì trong trường hợp này không, và vì sao?
 Bên nhận lỗi sẽ là bên có request đến sau. Sau khi db đã thực hiện thêm chi tiết quy trình với OrderInLine = 3 vào db trước. Mã nhận là 409, filter unique của db bảo vệ việc này. Trong trường hợp này RowVersion không giúp gì cả vì đây là request POST, rowversion có tác dụng trong request PATCH

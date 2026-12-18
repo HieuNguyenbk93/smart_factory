@@ -24,7 +24,7 @@ Ngoài bảng trên thì đều bị cấm chuyển
 
 | Từ trạng thái | Sang trạng thái | Người được chuyển | Điều kiện |
 | --- | --- | --- | --- |
-| Soạn thảo | Sử dụng | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | Chỉ được 1 quy trình sử dụng trong 1 dây chuyền |
+| Soạn thảo | Sử dụng | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | Chỉ được 1 quy trình sử dụng trong 1 dây chuyền, trong quy trình có ít nhất 1 chi tiết |
 | Sử dụng | Khóa | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | Dây chuyên đang sử dụng quy trình này phải không ở trạng thái đang sử dụng |
 | Khóa | Sử dụng | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | Chỉ được 1 quy trình sử dụng trong 1 dây chuyền |
 
