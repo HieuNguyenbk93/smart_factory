@@ -58,6 +58,8 @@
 | errors | array/null | Chi tiết lỗi, 1 mã lỗi có thể chứa nhiều lỗi khác nhau |
 | timestamp | datetime | Thời gian phản hồi giờ UTC chuẩn |
 
+Tôi không sử dụng Problem Details vì cấu trúc trên đã có đủ để người sử dụng API hiểu kết quả của API và có cả trường hợp có nhiều lỗi khi gặp. Cấu trúc chuẩn của Problem Details không giải quyết được trường hợp nhiều lỗi và 1 vài trường như type, instance tôi thấy không cần thiết trong bài toán này. Trường success cho biết API thành công hay lỗi, để có thể phân biệt nhanh kết quả API đó mà chưa cần đi chi tiết vào lỗi.
+
 ### 1.4. Cấu trúc api
 - Sử dụng route lồng cho api thêm do nó thể hiện được quan hệ cha - con chặt chẽ
 - Sử dụng route phẳng cho sửa, xóa dữ liệu thể hiện tác động đến đúng dữ liệu đang cần sửa, xóa và do có Id của đối tượng rồi thì cũng sẽ tìm được Id cha không giống như thêm mới
@@ -89,14 +91,14 @@
 
 | STT | Mô tả | Route | Method | Actor được gọi | FR/BR liên quan | Mã thành công | Mã thất bại |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Tạo mới dây chuyền | /api/areas/{areaId}/lines | POST | Admin, Quản lý nhà máy, Quản lý xưởng | FR3, BR2 | CREATED | LINE_CODE_EXISTS, LINE_FORBIDDEN, AREA_NOT_FOUND, AREA_FORBIDDEN |
+| 1 | Tạo mới dây chuyền | /api/areas/{areaId}/lines | POST | Admin, Quản lý nhà máy | FR3, BR2 | CREATED | LINE_CODE_EXISTS, LINE_FORBIDDEN, AREA_NOT_FOUND, AREA_FORBIDDEN |
 | 2 | Sửa dây chuyền | /api/lines/{lineId} | PATCH | Admin, Quản lý nhà máy, Quản lý xưởng | FR3, BR2, BR7 | UPDATED | LINE_CODE_EXISTS, LINE_NOT_FOUND, LINE_FORBIDDEN, LINE_PRECONDITION_FAILED |
 | 3 | Xóa dây chuyền | /api/lines/{lineId} | DELETE | Admin, Quản lý nhà máy, Quản lý xưởng | FR3, BR2, BR9 | DELETED |LINE_NOT_FOUND, LINE_HAS_DEPENDENCIES, LINE_FORBIDDEN |
-| 4 | Xem danh sách dây chuyền | /api/lines?areaId=1&pageIndex=1&pageSize=10&keyword=word | GET | Admin, Quản lý nhà máy, Quản lý xưởng | FR3, FR8, BR2 | SUCCESS | AREA_NOT_FOUND, AREA_FORBIDDEN |
-| 5 | Xem chi tiết thông tin dây chuyền | /api/lines/{lineId} | GET | Admin, Quản lý nhà máy, Quản lý xưởng | FR3, BR2 | SUCCESS | LINE_NOT_FOUND, LINE_FORBIDDEN |
-| 6 | Chuyển trạng thái dây chuyền sang hoạt động | /api/lines/{lineId}/active | PATCH | Admin, Quản lý nhà máy, Quản lý xưởng | | UPDATED | LINE_NOT_FOUND, LINE_FORBIDDEN, LINES_INVALID_STATUS, LINES_HAS_NO_WORKFLOWS, LINE_PRECONDITION_FAILED |
-| 7 | Chuyển trạng thái dây chuyền sang bảo trì | /api/lines/{lineId}/maintenance | PATCH | Admin, Quản lý nhà máy, Quản lý xưởng | | UPDATED | LINE_NOT_FOUND, LINE_FORBIDDEN, LINES_INVALID_STATUS, LINES_HAS_NO_WORKFLOWS, LINE_PRECONDITION_FAILED |
-| 8 | Chuyển trạng thái dây chuyền sang khoá | /api/lines/{lineId}/disabled | PATCH | Admin, Quản lý nhà máy, Quản lý xưởng | | UPDATED | LINE_NOT_FOUND, LINE_FORBIDDEN, LINES_INVALID_STATUS, LINES_HAS_NO_WORKFLOWS, LINE_PRECONDITION_FAILED |
+| 4 | Xem danh sách dây chuyền | /api/lines?areaId=1&pageIndex=1&pageSize=10&keyword=word | GET | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | FR3, FR8, BR2 | SUCCESS | AREA_NOT_FOUND, AREA_FORBIDDEN |
+| 5 | Xem chi tiết thông tin dây chuyền | /api/lines/{lineId} | GET | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | FR3, BR2 | SUCCESS | LINE_NOT_FOUND, LINE_FORBIDDEN |
+| 6 | Chuyển trạng thái dây chuyền sang hoạt động | /api/lines/{lineId}/active | PATCH | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | | UPDATED | LINE_NOT_FOUND, LINE_FORBIDDEN, LINES_INVALID_STATUS, LINES_HAS_NO_WORKFLOWS, LINE_PRECONDITION_FAILED |
+| 7 | Chuyển trạng thái dây chuyền sang bảo trì | /api/lines/{lineId}/maintenance | PATCH | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | | UPDATED | LINE_NOT_FOUND, LINE_FORBIDDEN, LINES_INVALID_STATUS, LINE_PRECONDITION_FAILED |
+| 8 | Chuyển trạng thái dây chuyền sang khoá | /api/lines/{lineId}/disabled | PATCH | Admin, Quản lý nhà máy, Quản lý xưởng, Quản lý dây chuyền | | UPDATED | LINE_NOT_FOUND, LINE_FORBIDDEN, LINES_INVALID_STATUS, LINE_PRECONDITION_FAILED |
 
 - Nhóm lỗi dữ liệu
 
@@ -383,7 +385,7 @@ GET /api/lines?areaId=1&pageIndex=1&pageSize=10&keyword=LINE
 {
   "success": true,
   "code": "SUCCESS",
-  "message": "Lấy thông tin thành công",
+  "message": "Data retrieved successfully",
   "data": {
     "items": [],
     "pagination": {
@@ -444,7 +446,7 @@ If-Match: "AAAAAAAAB9E="
 ```
 {
   "success": true,
-  "code": "SUCCESS",
+  "code": "UPDATED",
   "message": "Operation completed successfully",
   "data": {
     "id": 1,
@@ -504,7 +506,7 @@ If-Match: "AAAAAAAAB9E="
 ```
 {
   "success": true,
-  "code": "SUCCESS",
+  "code": "UPDATED",
   "message": "Operation completed successfully",
   "data": {
     "id": 1,
@@ -563,7 +565,7 @@ If-Match: "AAAAAAAAB9E="
 ```
 {
   "success": true,
-  "code": "SUCCESS",
+  "code": "UPDATED",
   "message": "Operation completed successfully",
   "data": {
     "id": 1,

@@ -38,9 +38,9 @@
 
 ## Quyết định 7
 - Bối cảnh: đưa quy trình vào luôn trong tháng này
-- Lựa chọn: không đưa
-- Phương án bị loại: đưa luôn
-- Lý do: tạm thời để các api trong bảng quy trình và chi tiết quy trình. Sẽ suy nghĩ kỹ hơn và thống nhất tài liệu sau.
+- Lựa chọn: đưa luôn
+- Phương án bị loại: không đưa
+- Lý do: Quy trình cần đi cùng với dây chuyền thì mới rõ ý nghĩa của các trạm. Chưa đi vào sâu thiết lập đầu vào đầu ra của từng chi tiết quy trình vì nó ở bước sau
 
 ## Quyết định 8
 - Bối cảnh: bảng User ban đầu thiết kế chỉ có trường AreaId
@@ -58,10 +58,10 @@
 - Bối cảnh: có cho xóa hoặc khóa quy trình khi dây chuyền đang hoạt động không
 - Lựa chọn: không cho
 - Phương án bị loại: có cho phép xóa
-- Lý do: không cho phép xóa để để bảo dây chuyền đang hoạt động luôn phải có quy trình. Filter index sẽ bảo vệ cho việc này. Đảm bảo khi dây chuyền hoạt động thì chỉ có 1 quy trình đang hoạt động. Vậy khi muốn thay đổi quy trình cho dây chuyền, cần chuyển dây truyền về trạng thái bảo dưỡng rồi mới thiết lập quy trình.
+- Lý do: không cho phép xóa để để bảo dây chuyền đang hoạt động luôn phải có quy trình. Code cần đảm bảo việc này. Đảm bảo khi dây chuyền hoạt động thì chỉ có 1 quy trình đang hoạt động. Vậy khi muốn thay đổi quy trình cho dây chuyền, cần chuyển dây truyền về trạng thái bảo dưỡng rồi mới thiết lập quy trình.
 
 ## Quyết định 11
 - Bối cảnh: 2 người cùng cập nhật thông tin dây chuyền, 1 người chuyển trạng thái, 1 người đổi tên
 - Lựa chọn: chặn không cho cập nhật sau được thực hiện
 - Phương án bị loại: cho cập nhật đồng thời cả 2
-- Lý do: việc cập nhật phải chắc chắn trạng thái của dữ liệu hiện tại, nếu dữ liệu đã thay đổi cần cảnh báo đến người dùng để người dùng ra quyết định và chịu trách nhiệm với hành động của mình. Cơ chế bảo vệ là sử dụng optimistic concurrency thêm cột RowVersion vào các bảng có thể sửa.
+- Lý do: việc cập nhật phải chắc chắn trạng thái của dữ liệu hiện tại, nếu dữ liệu đã thay đổi cần cảnh báo đến người dùng để người dùng ra quyết định và chịu trách nhiệm với hành động của mình. Cơ chế bảo vệ là sử dụng optimistic concurrency thêm cột RowVersion vào các bảng có thể sửa. Chỉ áp dụng thêm vào bảng dây chuyền do dây chuyền có nhiều actor được sửa, và việc sửa dây chuyền ảnh hưởng lớn đến hoạt động. Các resource xưởng, nhà máy sẽ ít có biến đổi, ít người sửa nên không cần sử dụng RowVersion. Việc sửa quy trình thì chỉ làm khi dây chuyền đang khởi tạo và bảo trì nên không cần bắt ngặt ở nhiều người cùng cập nhật. Bản thân nghiệp vụ nhà máy cũng ít khi có cập nhật đồng thời, thường là phải chuẩn bị đầy đủ quy trình rồi mới bắt đầu sản xuất, khi sửa thì dừng sản xuất
