@@ -1,0 +1,11 @@
+# 1. Entity là class còn DTO là record (hoặc ngược lại), vì sao? Hai LineResponse cùng giá trị so == ra gì? Hai đối tượng Line cùng Id so == ra gì? Điều đó ảnh hưởng gì?
+Entity được sử dụng có cả ghi nên là class. record sử dụng cho DTO vì nó chỉ là gói dữ liệu vận chuyển dữ liệu, có tính bất biến dùng init là đủ. 2 LineResponse cùng giá trị là cùng giá trị tôi hiểu là cùng giá trị địa chỉ nhớ trỏ tới, tuy nhiên trong LineResponse lại có RowVersion kiểu mảng, cũng lưu dạng giá trị địa chỉ, nếu 2 mảng này được tạo riêng thì ra False, nếu tạo chung thì ra True. 2 đối tượng Line cùng Id so == ra False, vì class so theo tham chiếu, trỏ đến 2 vùng nhớ khác nhau
+
+# 2. Nullable reference type có chặn được client gửi "name": null không? Hãy kiểm chứng: deserialize JSON đó vào DTO của bạn bằng System.Text.Json rồi dán output thật vào note. Nếu không chặn được thì chặn ở đâu?
+Nullable reference type không chặn được vì nó là kiểm tra lúc biên dịch, required thì chặn khi thiếu trường không chặn null gửi tường minh. Kết quả: { Code = LINE01, Name =  }. Cần chặn ở cấu hình JsonSerializerOptions thêm RespectNullableAnnotations = true
+
+# 3. required khác constructor có tham số ở điểm nào? Bạn dùng cách nào cho entity, cách nào cho DTO?
+required bắt chỗ gọi gán property trong object initializer, gán theo tên thứ tự nào cũng được. Constructor bắt truyền đối số khi khởi tạo và có thể kiểm tra ngay trong đó. Tôi dùng required cho cả entity (Code, Name) và DTO, vì gọn và đọc rõ tên field.
+
+## 4. L1 đang ở trạng thái Sử dụng. Hai request đến gần như cùng lúc: A chuyển sang Khóa, B chuyển sang Bảo trì. Cả hai đều đọc L1 lúc còn Sử dụng nên method ở B4 đều trả "hợp lệ". Nếu không có cơ chế nào khác thì L1 kết thúc ở trạng thái nào, có đi qua bước chuyển bị cấm không? Cái gì trong thiết kế của bạn chặn được.
+L1 sẽ chuyển sang trạng thái Khóa hoặc Bảo trì tùy theo request nào đến sau. Nếu không có cơ chế chặn sử dụng thêm RowVersion thì vẫn sẽ đi qua bước chuyển bị cấm khi A (Khóa) rồi B (bảo trì).
