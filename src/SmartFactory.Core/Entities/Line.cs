@@ -2,20 +2,20 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using ClassLibrary.Enum;
+using SmartFactory.Core.Enums;
 
-namespace ClassLibrary.Entities
+namespace SmartFactory.Core.Entities
 {
     public class Line
     {
         public int Id { get; set; }
         public required string Code { get; set; }
         public required string Name { get; set; }
-        public int AreaId { get; set; }
+        public required int AreaId { get; set; }
         public LineStatus Status { get; set; }
         public byte[] RowVersion { get; set; } = [];
         public bool IsDelete { get; set; } = false;
-        public int CreatedBy { get; set; }
+        public required int CreatedBy { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public int? UpdatedBy { get; set; }
         public DateTime? UpdatedAt { get; set; }

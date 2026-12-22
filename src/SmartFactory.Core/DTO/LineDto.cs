@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using ClassLibrary.Enum;
+using SmartFactory.Core.Enums;
 
-namespace ClassLibrary.DTO
+namespace SmartFactory.Core.DTO
 {
     public record CreateLineRequest
     {

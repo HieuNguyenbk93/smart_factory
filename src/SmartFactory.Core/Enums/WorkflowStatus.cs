@@ -1,6 +1,6 @@
-namespace ClassLibrary.Enum
+namespace SmartFactory.Core.Enums
 {
-    public enum WorkflowStatus
+    public enum WorkflowStatus : byte
     {
         Draft = 0,          // Bản nháp
         Active = 1,         // Đang sử dụng

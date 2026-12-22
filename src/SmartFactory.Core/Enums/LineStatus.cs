@@ -1,4 +1,4 @@
-namespace ClassLibrary.Enum
+namespace SmartFactory.Core.Enums
 {
     public enum LineStatus : byte
     {
