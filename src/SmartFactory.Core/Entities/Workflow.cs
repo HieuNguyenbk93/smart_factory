@@ -7,7 +7,7 @@ namespace SmartFactory.Core.Entities
         public int Id { get; set; }
         public required string Code { get; set; }
         public required string Name { get; set; }
-        public required WorkflowStatus Status { get; set; }
+        public WorkflowStatus Status { get; set; } = WorkflowStatus.Draft;
         public required int LineId { get; set; }
         public bool IsDelete { get; set; } = false;
         public required int CreatedBy { get; set; }
