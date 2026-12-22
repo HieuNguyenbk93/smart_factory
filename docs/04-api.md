@@ -69,6 +69,7 @@ Tôi không sử dụng Problem Details vì 1 vài trường như type, instance
 - Sử dụng route phẳng cho sửa, xóa dữ liệu thể hiện tác động đến đúng dữ liệu đang cần sửa, xóa và do có Id của đối tượng rồi thì cũng sẽ tìm được Id cha không giống như thêm mới
 - Sử dụng route phẳng cho api xem danh sách để dễ dàng kết hợp các điều kiện trong query mà không cần có 1 api mới
 - Kiểm soát sửa đồng thời bằng trường `rowVersion`: BE trả `rowVersion` trong `data` của các API xem, tạo, sửa; FE gửi lại `rowVersion` trong body của các API sửa và chuyển trạng thái. Nếu `rowVersion` không khớp với dữ liệu hiện tại, BE trả mã `..._PRECONDITION_FAILED`, FE cần tải lại dữ liệu mới nhất
+- Mọi response của API (cả thành công lẫn lỗi) đều trả header `Cache-Control: no-store`, cấu hình chung bằng middleware ở BE. Lý do: theo HTTP caching (RFC 9111), các status như 200, 404 được phép cache theo heuristic khi response không có header cache, nên proxy hoặc trình duyệt có thể trả lại kết quả cũ. Ví dụ GET /api/lines/999 trả 404, sau đó line 999 được tạo nhưng người khác vẫn nhận 404 từ cache. Dữ liệu của hệ thống thay đổi thường xuyên (trạng thái, `rowVersion`) và phụ thuộc quyền người gọi (403) nên không được cache ở bất kỳ tầng nào
 
 ## 2. Resource
 
